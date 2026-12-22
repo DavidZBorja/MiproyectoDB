@@ -1,0 +1,25 @@
+# BoranOS.py
+
+> Desarrollo web, apps a medida, ERP Odoo, Microsoft 365 y reparación de laptops y PC en Álvaro Obregón, Ciudad de México. Atención de lunes a viernes, 9:00 a 18:00.
+
+Contacto: WhatsApp +52 55 6435 9939, correo david.lopez@boranos-py.com. Los proyectos y reparaciones se cotizan según el caso; el diagnóstico para negocios es gratis.
+
+## Servicios
+
+- [Optimización web y desarrollo de ERP](https://boranos-py.com/desarrollo-web.html): velocidad, SEO, sitios web, tiendas en línea, implementación de Odoo y automatización con Python
+- [Reparación de laptops y PC](https://boranos-py.com/reparacion.html): diagnóstico, hardware, formateo, eliminación de virus, mejoras a SSD y RAM, y mantenimiento preventivo
+
+## Proyectos y demos
+
+- [Portafolio](https://boranos-py.com/portafolio.html): casos de uso con demo en línea
+- [Control de asistencia y prenómina](https://boranos-py.com/demos/asistencia/): checado con PIN y RFID, horas extra y prenómina
+- [Tienda en línea](https://boranos-py.com/demos/tienda/): catálogo, carrito, Mercado Pago y chatbot
+- [BoranOS POS](https://boranos-py.com/demos/pos/): punto de venta con código de barras, pagos mixtos y corte de caja
+- [Entregas de última milla](https://boranos-py.com/demos/entregas/): repartidores con GPS y foto, supervisión y nómina semanal
+- [UMILLA](https://boranos-py.com/demos/umilla/): logística del pedido a la devolución, con etiqueta QR y firma de entrega
+- [BoranOS.py PDF Studio](https://pdf.boranos-py.com/): une, divide, firma y edita PDF en el navegador, sin subir archivos
+
+## Contacto y legal
+
+- [Contacto](https://boranos-py.com/contacto/): formulario, WhatsApp, correo y horario
+- [Aviso de privacidad](https://boranos-py.com/aviso-de-privacidad.html): tratamiento de datos personales y derechos ARCO
