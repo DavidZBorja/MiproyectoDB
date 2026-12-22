@@ -21,5 +21,6 @@ Contacto: WhatsApp +52 55 6435 9939, correo david.lopez@boranos-py.com. Los proy
 
 ## Contacto y legal
 
+- [Nosotros](https://boranos-py.com/about/): quiénes somos, cómo trabajamos y programas de partner
 - [Contacto](https://boranos-py.com/contacto/): formulario, WhatsApp, correo y horario
 - [Aviso de privacidad](https://boranos-py.com/aviso-de-privacidad.html): tratamiento de datos personales y derechos ARCO
