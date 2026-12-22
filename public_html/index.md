@@ -4,7 +4,7 @@ Impulsamos tu negocio con tecnología y equipamos tu día a día. Desarrollo web
 
 ## Servicios
 
-### [Optimización Web y Desarrollo de ERP](https://boranos-py.com/desarrollo-web.html)
+### [Optimización Web y Desarrollo de ERP](https://boranos-py.com/desarrollo-web)
 
 Hacemos tu sitio más rápido y visible, y construimos sistemas a la medida para administrar tu negocio.
 
@@ -12,7 +12,7 @@ Hacemos tu sitio más rápido y visible, y construimos sistemas a la medida para
 - Sitios y tiendas en línea
 - ERP con Odoo (Odoo Partner)
 
-### [Reparación de Laptops y PC](https://boranos-py.com/reparacion.html)
+### [Reparación de Laptops y PC](https://boranos-py.com/reparacion)
 
 Diagnóstico, reparación y mantenimiento para que tus equipos vuelvan a rendir, en CDMX.
 
@@ -52,4 +52,4 @@ Las demos usan datos de ejemplo. Más detalle en el [portafolio](https://boranos
 - Ubicación: Álvaro Obregón, C.P. 01510, Ciudad de México
 - Horario: lunes a viernes, 9:00 a 18:00
 - [Formulario de contacto](https://boranos-py.com/contacto/)
-- [Aviso de privacidad](https://boranos-py.com/aviso-de-privacidad.html)
+- [Aviso de privacidad](https://boranos-py.com/aviso-de-privacidad)

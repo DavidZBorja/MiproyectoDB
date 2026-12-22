@@ -6,8 +6,8 @@ Contacto: WhatsApp +52 55 6435 9939, correo david.lopez@boranos-py.com. Los proy
 
 ## Servicios
 
-- [Optimización web y desarrollo de ERP](https://boranos-py.com/desarrollo-web.html): velocidad, SEO, sitios web, tiendas en línea, implementación de Odoo y automatización con Python
-- [Reparación de laptops y PC](https://boranos-py.com/reparacion.html): diagnóstico, hardware, formateo, eliminación de virus, mejoras a SSD y RAM, y mantenimiento preventivo
+- [Optimización web y desarrollo de ERP](https://boranos-py.com/desarrollo-web): velocidad, SEO, sitios web, tiendas en línea, implementación de Odoo y automatización con Python
+- [Reparación de laptops y PC](https://boranos-py.com/reparacion): diagnóstico, hardware, formateo, eliminación de virus, mejoras a SSD y RAM, y mantenimiento preventivo
 
 ## Proyectos y demos
 
@@ -23,4 +23,4 @@ Contacto: WhatsApp +52 55 6435 9939, correo david.lopez@boranos-py.com. Los proy
 
 - [Nosotros](https://boranos-py.com/about/): quiénes somos, cómo trabajamos y programas de partner
 - [Contacto](https://boranos-py.com/contacto/): formulario, WhatsApp, correo y horario
-- [Aviso de privacidad](https://boranos-py.com/aviso-de-privacidad.html): tratamiento de datos personales y derechos ARCO
+- [Aviso de privacidad](https://boranos-py.com/aviso-de-privacidad): tratamiento de datos personales y derechos ARCO
