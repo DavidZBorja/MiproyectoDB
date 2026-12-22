@@ -493,13 +493,13 @@ body .flota{right:22px;bottom:22px}
       <p class="dato"><svg class="i" aria-hidden="true"><use href="#reloj"/></svg>Lunes a viernes · 9:00 a 18:00</p>
     </div>
     <div>
-      <form id="form" novalidate>
+      <form id="form" novalidate toolname="solicitar_contacto" tooldescription="Prepara un mensaje para que BoranOS.py contacte a la persona usuaria sobre desarrollo web, Odoo, Microsoft 365 o reparación de equipos en Ciudad de México. Usa solo datos que la persona haya dado; ella revisa y envía el formulario.">
         <h3>Formulario de contacto</h3>
-        <label>Nombre<input name="nombre" autocomplete="name" maxlength="80" aria-describedby="e-nombre"><span class="err" id="e-nombre"></span></label>
-        <label>Correo o WhatsApp<input name="contacto" maxlength="120" aria-describedby="e-contacto"><span class="err" id="e-contacto"></span></label>
-        <label>Servicio de interés<select name="servicio" aria-describedby="e-servicio"><option value="">Elige una opción</option><option value="web">Sitio web, tienda o app a medida</option><option value="empresa">Microsoft 365 u Odoo</option><option value="reparacion">Reparación de laptop o PC</option><option value="otro">Otro</option></select><span class="err" id="e-servicio"></span></label>
-        <label>Mensaje<textarea name="mensaje" maxlength="600" aria-describedby="e-mensaje"></textarea><span class="err" id="e-mensaje"></span></label>
-        <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label>Nombre<input name="nombre" autocomplete="name" maxlength="80" required aria-describedby="e-nombre" toolparamdescription="Nombre de la persona que quiere ser contactada."><span class="err" id="e-nombre"></span></label>
+        <label>Correo o WhatsApp<input name="contacto" maxlength="120" required aria-describedby="e-contacto" toolparamdescription="Correo electrónico o WhatsApp de 10 dígitos donde recibirá la respuesta."><span class="err" id="e-contacto"></span></label>
+        <label>Servicio de interés<select name="servicio" required aria-describedby="e-servicio" toolparamdescription="Servicio que le interesa."><option value="">Elige una opción</option><option value="web">Sitio web, tienda o app a medida</option><option value="empresa">Microsoft 365 u Odoo</option><option value="reparacion">Reparación de laptop o PC</option><option value="otro">Otro</option></select><span class="err" id="e-servicio"></span></label>
+        <label>Mensaje<textarea name="mensaje" maxlength="600" required aria-describedby="e-mensaje" toolparamdescription="Qué necesita, en una o varias frases. Máximo 600 caracteres."></textarea><span class="err" id="e-mensaje"></span></label>
+        <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" toolparamdescription="Campo antispam. Dejar siempre vacío.">
         <p class="mal" id="mal" role="alert"></p>
         <button class="btn btn-azul" type="submit">Enviar mensaje</button>
         <p class="peq">Usamos tus datos solo para responderte. Consulta el <a href="/aviso-de-privacidad.html">aviso de privacidad</a>.</p>
@@ -590,17 +590,21 @@ body .flota{right:22px;bottom:22px}
   f.addEventListener('input', function (e) { if (e.target.hasAttribute('aria-invalid')) revisar(e.target.name); });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
+    // Si un agente de IA llenó el formulario (WebMCP), también recibe el resultado
+    var ia = !!e.agentInvoked, avisar = function () {};
+    if (ia && e.respondWith) e.respondWith(new Promise(function (ok) { avisar = ok; }));
     var malos = Object.keys(reglas).filter(function (n) { return !revisar(n); });
-    if (malos.length) { f.elements[malos[0]].focus(); return; }
+    if (malos.length) { avisar('No se envió. ' + malos.map(function (n) { return $('#e-' + n).textContent; }).join(' ')); f.elements[malos[0]].focus(); return; }
     var v = function (n) { return f.elements[n].value.trim(); };
     var s = f.elements.servicio, mal = $('#mal'), boton = $('button', f);
-    var d = { servicio: s.value, tema: s.selectedOptions[0].text, detalle: v('mensaje'), nombre: v('nombre'), contacto: v('contacto'), web: f.elements.web.value, consent: true, pagina: location.pathname, origen: 'Formulario de Inicio' };
+    var d = { servicio: s.value, tema: s.selectedOptions[0].text, detalle: v('mensaje'), nombre: v('nombre'), contacto: v('contacto'), web: ia ? '' : f.elements.web.value, consent: true, pagina: location.pathname, origen: 'Formulario de Inicio' };
     var enlace = wa('Hola BoranOS.py, soy ' + d.nombre + '. Me interesa: ' + d.tema + '. ' + d.detalle);
     mal.textContent = ''; boton.disabled = true; boton.textContent = 'Enviando…';
     fetch('/tienda/wp-json/boranos/v1/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), credentials: 'omit' })
       .then(function (r) { return r.json(); }).catch(function () { return {}; })
       .then(function (j) {
         boton.disabled = false; boton.textContent = 'Enviar mensaje';
+        avisar(j.ok ? 'Mensaje enviado. BoranOS.py responderá a ' + d.contacto + '.' : 'No se envió. ' + (j.error || 'Intenta por WhatsApp: 55 6435 9939.'));
         if (!j.ok) {
           mal.textContent = (j.error || 'No se pudo enviar tu mensaje.') + ' ';
           var a = document.createElement('a'); a.href = enlace; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Enviarlo por WhatsApp'; mal.appendChild(a);
