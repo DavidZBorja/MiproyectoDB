@@ -11,7 +11,7 @@ Contacto: WhatsApp +52 55 6435 9939, correo david.lopez@boranos-py.com. Los proy
 
 ## Proyectos y demos
 
-- [Portafolio](https://boranos-py.com/portafolio.html): casos de uso con demo en línea
+- [Portafolio](https://boranos-py.com/portafolio): casos de uso con demo en línea
 - [Control de asistencia y prenómina](https://boranos-py.com/demos/asistencia/): checado con PIN y RFID, horas extra y prenómina
 - [Tienda en línea](https://boranos-py.com/demos/tienda/): catálogo, carrito, Mercado Pago y chatbot
 - [BoranOS POS](https://boranos-py.com/demos/pos/): punto de venta con código de barras, pagos mixtos y corte de caja

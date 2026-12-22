@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#0F172A">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casos de uso: sistemas a la medida para empresas en México | BoranOS.py</title>
+<meta name="description" content="Casos de uso con demo en línea: control de asistencia y prenómina, punto de venta para abarrotes, tienda en línea y sistemas de entregas a domicilio.">
+<link rel="canonical" href="https://boranos-py.com/portafolio">
+<meta name="robots" content="index, follow">
+<meta name="geo.region" content="MX-CMX">
+<meta name="geo.placename" content="Álvaro Obregón, Ciudad de México">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:site_name" content="BoranOS.py">
+<meta property="og:title" content="Casos de uso: sistemas a la medida para empresas en México">
+<meta property="og:description" content="Control de asistencia, punto de venta, tienda en línea y entregas a domicilio. Conoce cada caso y prueba la demo.">
+<meta property="og:url" content="https://boranos-py.com/portafolio">
+<meta property="og:image" content="https://boranos-py.com/logo.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://boranos-py.com/logo.png?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Casos de uso de desarrollo a la medida",
+  "url": "https://boranos-py.com/portafolio",
+  "description": "Sistemas a la medida desarrollados por BoranOS.py, con demo en línea.",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "BoranOS.py",
+    "url": "https://boranos-py.com/"
+  },
+  "about": {
+    "@id": "https://boranos-py.com/#negocio"
+  },
+  "hasPart": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://boranos-py.com/demos/asistencia/#sistema",
+      "name": "Sistema de control de asistencia y prenómina para empresas en México",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "url": "https://boranos-py.com/demos/asistencia/",
+      "description": "Kiosco de checado con PIN y RFID, horas extra y prenómina en pesos, preparado para el registro electrónico de jornada. Prueba la demo en línea.",
+      "author": {
+        "@id": "https://boranos-py.com/#negocio"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://boranos-py.com/demos/entregas/#sistema",
+      "name": "Sistema de entregas a domicilio para supermercados",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web, Android, iOS",
+      "url": "https://boranos-py.com/demos/entregas/",
+      "description": "Caso de uso: app de repartidores con GPS y foto, supervisión, Torre de Control y nómina semanal para entregas desde supermercados. Prueba la demo en línea.",
+      "author": {
+        "@id": "https://boranos-py.com/#negocio"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://boranos-py.com/demos/tienda/#sistema",
+      "name": "Tienda en línea de abarrotes con Mercado Pago y chatbot de ventas",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "url": "https://boranos-py.com/demos/tienda/",
+      "description": "Caso de uso: tienda en línea de abarrotes y comida coreana con catálogo, carrito, Mercado Pago y chatbot que recomienda productos. Prueba la demo.",
+      "author": {
+        "@id": "https://boranos-py.com/#negocio"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://boranos-py.com/demos/pos/#sistema",
+      "name": "Punto de venta web para abarrotes",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "url": "https://boranos-py.com/demos/pos/",
+      "description": "Punto de venta web para abarrotes: código de barras, pagos mixtos, ticket térmico, corte de caja e importación de costos desde Excel o PDF. Pruébalo en línea.",
+      "author": {
+        "@id": "https://boranos-py.com/#negocio"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://boranos-py.com/demos/umilla/#sistema",
+      "name": "Sistema de última milla para tiendas con entrega a domicilio",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web, Android, iOS",
+      "url": "https://boranos-py.com/demos/umilla/",
+      "description": "UMILLA: surtido, empaque con etiqueta QR, rutas, seguimiento en mapa, entrega con firma y foto, y devoluciones. Conoce el caso y prueba la demo en línea.",
+      "author": {
+        "@id": "https://boranos-py.com/#negocio"
+      }
+    }
+  ]
+}
+</script>
+<link rel="icon" href="favicon.png?v=2" sizes="48x48" type="image/png">
+<link rel="icon" href="favicon-192.png?v=2" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=10">
+<!-- Insertar script de Microsoft Clarity aquí -->
+</head>
+<body class="svc">
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.66-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.5h-.01a9.5 9.5 0 0 1-4.83-1.32l-.35-.21-3.6.94.97-3.5-.23-.36A9.46 9.46 0 0 1 2.55 12c0-5.24 4.27-9.5 9.51-9.5a9.43 9.43 0 0 1 6.72 2.79 9.43 9.43 0 0 1 2.78 6.72c0 5.24-4.27 9.5-9.51 9.5M20.13 3.88A11.36 11.36 0 0 0 12.05.5C5.7.5.55 5.65.55 12c0 2.03.53 4 1.53 5.75L.45 23.5l5.88-1.54A11.47 11.47 0 0 0 12.04 23.5h.01c6.34 0 11.5-5.16 11.5-11.5 0-3.07-1.2-5.96-3.38-8.12"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 5h18v14H3z M3 6l9 7 9-7"/></symbol>
+</svg>
+
+<script>document.documentElement.classList.add('js')</script>
+<header class="nav">
+  <div class="wrap">
+    <a href="/" class="brand"><img src="/logo-simbolo.svg" alt="" width="44" height="50"><span class="marca"><span>Boran<span class="os">OS</span>.py</span><small>Soluciones Tecnológicas Integrales</small></span></a>
+    <button class="hamb" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    <nav class="menu" id="menu" aria-label="Principal">
+      <a href="/">Inicio</a>
+      <a href="/portafolio" class="active" aria-current="page">Proyectos</a>
+      <a href="/desarrollo-web.html">Web y ERP</a>
+      <a href="/reparacion.html">Reparación</a>
+      <a href="/#microsoft">Microsoft Partner</a>
+      <a href="/contacto/">Contacto</a>
+      <a class="btn btn-c" target="_blank" rel="noopener" href="https://wa.me/525564359939?text=Hola%20BoranOS.py%2C%20me%20interesa%20un%20diagn%C3%B3stico%20gratis%20para%20mi%20negocio.">Solicitar diagnóstico gratis</a>
+    </nav>
+  </div>
+</header>
+
+<header class="page-hero">
+  <div class="wrap">
+    <div class="crumb"><a href="/">Inicio</a> / <a href="desarrollo-web.html">Web y ERP</a> / <b>Portafolio</b></div>
+    <div class="row">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="1"/><path d="M8 21h8M12 18v3M7 9l3 2-3 2M12 13h5"/></svg></div>
+      <div>
+        <h1>Portafolio · <span>Desarrollo a la medida</span></h1>
+        <p>Además de implementar Odoo como Partner oficial, desarrollo sistemas a la medida en <strong>Python y Django</strong> para procesos que ningún software genérico resuelve igual. Aquí puedes probar en línea lo que puedo construir para tu empresa.</p>
+      </div>
+    </div>
+    <div class="cta">
+      <a class="btn btn-c" href="#proyectos">Ver los casos de uso</a>
+      <a class="btn btn-cyan" target="_blank" rel="noopener" href="https://wa.me/525564359939?text=Hola,%20me%20gustar%C3%ADa%20cotizar%20un%20desarrollo%20a%20la%20medida">Cotizar un sistema</a>
+    </div>
+  </div>
+</header>
+
+<section class="tight" id="proyectos">
+  <div class="wrap">
+    <div class="head reveal"><h2>Proyectos que ya <span>hicimos realidad</span></h2></div>
+
+    <!-- Proyecto 1 -->
+    <article class="project reveal">
+      <div>
+        <div class="tagline">Demo interactiva · Recursos humanos</div>
+        <h3><a href="/demos/asistencia/">Sistema de control de asistencia y prenómina para empresas en México</a></h3>
+        <p>Sistema web para registrar entradas y salidas, controlar horas extra y calcular la prenómina, preparado para la <b>reforma laboral de 40 horas</b> y el <b>registro electrónico de jornada obligatorio desde 2027</b>.</p>
+        <dl class="ficha"><div><dt>Cliente</dt><dd>Empresas con personal por turnos y áreas de Recursos Humanos o Nómina.</dd></div><div><dt>Problema</dt><dd>Checadas, horas extra y nómina que se revisan por separado en cada cierre.</dd></div><div><dt>Zona</dt><dd>Ciudad de México y empresas de México</dd></div></dl>
+        <ul class="checks">
+          <li><b>Kiosco de checado</b> con PIN, tarjeta RFID, foto, ubicación e IP, con hora sellada por el servidor.</li>
+          <li><b>Panel de supervisión</b> con semáforo, filtros, aprobación de horas extra y justificación de retardos.</li>
+          <li><b>Motor de reglas</b>: jornada diurna, mixta y nocturna, reclasificación automática, tolerancias, horas dobles y triples.</li>
+          <li><b>Prenómina en pesos</b>: horas extra, prima dominical, festivos, bonos y cierre de periodo con bloqueo.</li>
+          <li><b>Roles y seguridad</b>: el supervisor nunca ve salarios; bitácora de cada cambio con motivo.</li>
+          <li><b>Exportación</b> lista para importar en tu sistema de nómina.</li>
+        </ul>
+        <div class="stack"><span>Python 3.12</span><span>Django 5</span><span>Docker</span><span>SQLite / PostgreSQL</span><span>Tailwind CSS</span><span>Excel con fórmulas</span></div>
+        <p class="ver-caso"><a href="/demos/asistencia/#caso-de-uso">Leer el caso de uso: sistema de control de asistencia y prenómina para empresas en México</a></p>
+        <div class="cta">
+          <a class="btn btn-c" href="/demos/asistencia/">Probar el control de asistencia →</a>
+          <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/525564359939?text=Hola,%20me%20interesa%20el%20sistema%20de%20Control%20de%20Asistencia%20y%20Pren%C3%B3mina">Quiero uno así</a>
+        </div>
+      </div>
+      <a class="mock" href="/demos/asistencia/" aria-label="Abrir la demo de asistencia">
+        <div class="mock-bar"><i></i><i></i><i></i><span>boranos-py.com/demos/asistencia</span></div>
+        <div class="mock-body">
+          <div><div class="mock-clock">08:00:00</div><div style="color:var(--muted)">Kiosco · hora del servidor</div></div>
+          <div class="mock-kpis"><div>Asistencias<b>39</b></div><div>Por aprobar<b>10 h</b></div><div>Alertas<b>2</b></div></div>
+          <div class="mock-row"><span>ENTRADA · David L. Borja</span><em>PIN</em></div>
+          <div class="mock-row c"><span>Mixta → Nocturna · Lucía T.</span><em>auto</em></div>
+          <div class="mock-row m"><span>⚠ 12 h en un día · Carlos M.</span><em>LFT</em></div>
+        </div>
+      </a>
+    </article>
+
+    <!-- Proyecto entregas a domicilio -->
+    <article class="project reveal">
+      <div>
+        <div class="tagline">Demo interactiva · Logística de última milla</div>
+        <h3><a href="/demos/entregas/">Sistema de entregas a domicilio para supermercados</a></h3>
+        <p>Plataforma para una empresa de entregas desde supermercados: <b>cinco sitios conectados</b> que siguen cada pedido desde la tienda hasta la puerta del cliente y terminan en la <b>nómina semanal</b>, sin hojas de cálculo de por medio.</p>
+        <dl class="ficha"><div><dt>Cliente</dt><dd>Empresa de entregas a domicilio desde supermercados (nombre reservado por confidencialidad).</dd></div><div><dt>Problema</dt><dd>Comprobar cada entrega y pagar lo trabajado sin reconstruirlo en hojas de cálculo.</dd></div><div><dt>Zona</dt><dd>Ciudad de México y empresas de México</dd></div></dl>
+        <ul class="checks">
+          <li><b>App de Operadores</b> para el teléfono: llegada a tienda, en camino, con el cliente y entregado, con GPS y foto en cada paso. Funciona sin señal y se instala como app.</li>
+          <li><b>Supervisores</b>: retardos, faltas e incidencias en tiempo real; aprueban o desaprueban con comentario.</li>
+          <li><b>Torre de Control</b>: auditoría con Vo.Bo., devolución con nota y envío a Nóminas en lotes con folio.</li>
+          <li><b>Nóminas</b>: prenómina semanal de miércoles a martes, descuentos por falta y retardo, ajustes con motivo y bajas.</li>
+          <li><b>Administrador</b>: monitor en mapa con la última ubicación, recorrido GPS de cada jornada y control de accesos.</li>
+          <li><b>Seguridad</b>: cada sitio solo ve lo suyo, PIN cifrado, bitácora de cada cambio y carga masiva por Excel.</li>
+        </ul>
+        <div class="stack"><span>PHP 8.3</span><span>SQLite</span><span>JavaScript</span><span>PWA sin conexión</span><span>GPS</span><span>Leaflet / OpenStreetMap</span><span>Excel</span></div>
+        <p class="ver-caso"><a href="/demos/entregas/#caso-de-uso">Leer el caso de uso: sistema de entregas a domicilio para supermercados</a></p>
+        <div class="cta">
+          <a class="btn btn-c" href="/demos/entregas/">Probar el sistema de entregas →</a>
+          <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/525564359939?text=Hola,%20me%20interesa%20un%20sistema%20de%20entregas%20a%20domicilio">Quiero uno así</a>
+        </div>
+        <div class="stack" aria-label="Abrir cada sitio de la demo">
+          <span><a href="/demos/entregas/operadores/" style="color:inherit;text-decoration:none">Operadores →</a></span>
+          <span><a href="/demos/entregas/supervisores/" style="color:inherit;text-decoration:none">Supervisores →</a></span>
+          <span><a href="/demos/entregas/torre/" style="color:inherit;text-decoration:none">Torre de Control →</a></span>
+          <span><a href="/demos/entregas/nominas/" style="color:inherit;text-decoration:none">Nóminas →</a></span>
+          <span><a href="/demos/entregas/administrador/" style="color:inherit;text-decoration:none">Administrador →</a></span>
+        </div>
+      </div>
+      <a class="mock" href="/demos/entregas/" aria-label="Abrir la demo del sistema de entregas">
+        <div class="mock-bar"><i></i><i></i><i></i><span>boranos-py.com/demos/entregas</span></div>
+        <div class="mock-body">
+          <div style="display:flex;gap:12px;align-items:center"><img src="/demos/entregas/administrador/comun/icono-192.png" alt="Logo de la demo de entregas" width="52" height="52" style="border-radius:12px"><div><div style="color:#fff;font-weight:700">Entregas a domicilio</div><div style="color:var(--muted)">Demo con datos ficticios</div></div></div>
+          <div class="mock-kpis"><div>En ruta<b>7</b></div><div>Entregas hoy<b>19</b></div><div>Pago<b>Martes</b></div></div>
+          <div class="mock-row"><span>🛵 Carlos M. · con el cliente · GPS ±9 m</span><em>vivo</em></div>
+          <div class="mock-row m"><span>⚠ Cliente no responde · INC-0003</span><em>alerta</em></div>
+          <div class="mock-row c"><span>✓ LOTE-NOM-002 · 22 registros</span><em>nómina</em></div>
+        </div>
+      </a>
+    </article>
+
+    <!-- Proyecto 2 -->
+    <article class="project reveal">
+      <div>
+        <div class="tagline">Demo interactiva · E-commerce</div>
+        <h3><a href="/demos/tienda/">Tienda en línea de abarrotes con Mercado Pago y chatbot de ventas</a></h3>
+        <p>Tienda de abarrotes y comida coreana importada, pensada para vender más desde el celular: catálogo con filtros, carrito con <b>envío gratis dinámico</b>, pago con <b>Mercado Pago</b> y un <b>chatbot de ventas</b> que recomienda productos según gusto y presupuesto.</p>
+        <dl class="ficha"><div><dt>Cliente</dt><dd>Tienda de abarrotes y comida coreana importada (nombre reservado por confidencialidad).</dd></div><div><dt>Problema</dt><dd>Orientar a quien compra por primera vez y cobrar en línea desde el celular.</dd></div><div><dt>Zona</dt><dd>Ciudad de México y empresas de México</dd></div></dl>
+        <ul class="checks">
+          <li><b>Buscador con autocompletado</b> por nombre, marca o "picante / dulce" y filtros por precio, nivel de picante y disponibilidad.</li>
+          <li><b>Carrito deslizable</b> con barra de envío gratis, cupón de primera compra y "Completa tu combo coreano".</li>
+          <li><b>Checkout Mercado Pago</b>: tarjeta con MSI, dinero en cuenta, OXXO, link de pago y recoger en tienda.</li>
+          <li><b>Chatbot de ventas</b> que perfila al cliente y arma su carrito en segundos.</li>
+          <li><b>Panel del negocio</b>: precios e inventario por CSV, carritos abandonados y analítica GA4 / Meta / TikTok.</li>
+          <li><b>SEO técnico y local</b>: URLs amigables y datos estructurados Product, LocalBusiness y FAQ.</li>
+        </ul>
+        <div class="stack"><span>WooCommerce</span><span>Mercado Pago</span><span>JavaScript</span><span>Schema.org</span><span>GA4</span><span>Mobile-first</span></div>
+        <p class="ver-caso"><a href="/demos/tienda/#caso-de-uso">Leer el caso de uso: tienda en línea de abarrotes con Mercado Pago y chatbot de ventas</a></p>
+        <div class="cta">
+          <a class="btn btn-c" href="/demos/tienda/">Probar la tienda en línea →</a>
+          <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/525564359939?text=Hola,%20me%20interesa%20una%20tienda%20en%20l%C3%ADnea%20como%20la%20de%20la%20demo">Quiero una tienda así</a>
+        </div>
+      </div>
+      <a class="mock" href="/demos/tienda/" aria-label="Abrir la demo de la tienda en línea">
+        <div class="mock-bar"><i></i><i></i><i></i><span>boranos-py.com/demos/tienda</span></div>
+        <div class="mock-body">
+          <div style="display:flex;gap:12px;align-items:center"><img src="/demos/tienda/logo.jpg?v=2" alt="Logo de la tienda de ejemplo" width="56" height="56" style="border-radius:50%;background:#fff"><div><div style="color:#fff;font-weight:700">Abarrotes y Novedades</div><div style="color:var(--muted)">Abarrotes y comida coreana</div></div></div>
+          <div class="mock-kpis"><div>Productos<b>25</b></div><div>Envío gratis<b>$599</b></div><div>Pagos<b>MP</b></div></div>
+          <div class="mock-row"><span>🍜 Ramen Buldak 2x · 🌶️×5</span><em>$59</em></div>
+          <div class="mock-row c"><span>🛒 "¿Picante o dulce?"</span><em>chat</em></div>
+          <div class="mock-row m"><span>¡Te faltan $292 para envío gratis!</span><em>carrito</em></div>
+        </div>
+      </a>
+    </article>
+
+    <!-- Proyecto 3 -->
+    <article class="project reveal">
+      <div>
+        <div class="tagline">Demo interactiva · Punto de venta</div>
+        <h3><a href="/demos/pos/">Punto de venta web para abarrotes</a></h3>
+        <p>Sistema de caja rápido para abarrotes y comercios, que funciona en el <b>hosting compartido</b> (PHP + MySQL, sin servidores especiales) y se puede <b>personalizar con la marca de cada negocio</b>.</p>
+        <dl class="ficha"><div><dt>Cliente</dt><dd>Tiendas de abarrotes y comercios de mostrador. La demo lleva la marca BoranOS POS.</dd></div><div><dt>Problema</dt><dd>Costos que cambian seguido y cortes de caja con varias formas de pago.</dd></div><div><dt>Zona</dt><dd>Ciudad de México y empresas de México</dd></div></dl>
+        <ul class="checks">
+          <li><b>Lector de código de barras</b> USB o Bluetooth: escaneas, se agrega y acumula cantidad; modo consulta de precio.</li>
+          <li><b>Cobro en efectivo con cambio</b>, terminal bancaria o Clip, vales de despensa, Mercado Pago (QR o Point) y <b>pagos mixtos</b>.</li>
+          <li><b>Ticket térmico</b> de 58 u 80 mm y <b>corte de caja</b> desglosado por método, con arqueo de efectivo.</li>
+          <li><b>Importador de costos</b> desde Excel, CSV o PDF del proveedor, con vista previa antes de guardar.</li>
+          <li><b>Marca blanca</b>: logo, nombre, RFC y colores en tiempo real.</li>
+          <li><b>Roles</b>: el cajero no ve costos ni configuración.</li>
+        </ul>
+        <div class="stack"><span>PHP 8.2</span><span>MySQL / PDO</span><span>JavaScript</span><span>SheetJS</span><span>PDF.js</span><span>Mercado Pago</span></div>
+        <p class="ver-caso"><a href="/demos/pos/#caso-de-uso">Leer el caso de uso: punto de venta web para abarrotes</a></p>
+        <div class="cta">
+          <a class="btn btn-c" href="/demos/pos/">Probar el punto de venta →</a>
+          <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/525564359939?text=Hola,%20me%20interesa%20el%20punto%20de%20venta%20BoranOS%20POS">Quiero un POS así</a>
+        </div>
+      </div>
+      <a class="mock" href="/demos/pos/" aria-label="Abrir la demo del punto de venta">
+        <div class="mock-bar"><i></i><i></i><i></i><span>boranos-py.com/demos/pos</span></div>
+        <div class="mock-body">
+          <div class="mock-row c"><span>▥ 7501000000017 · Refresco 600 ml</span><em>scan</em></div>
+          <div><div class="mock-clock">$122.00</div><div style="color:var(--muted)">Total a cobrar · F12</div></div>
+          <div class="mock-kpis"><div>Efectivo<b>$306</b></div><div>Tarjeta<b>$316</b></div><div>Vales<b>$296</b></div></div>
+          <div class="mock-row"><span>📥 Lista proveedor.pdf · 6 costos</span><em>import</em></div>
+          <div class="mock-row m"><span>🖨 Ticket 80 mm · Folio 1009</span><em>print</em></div>
+        </div>
+      </a>
+    </article>
+
+    <!-- Proyecto UMILLA -->
+    <article class="project reveal">
+      <div>
+        <div class="tagline">Demo interactiva · Producto propio · Última milla</div>
+        <h3><a href="/demos/umilla/">Sistema de última milla para tiendas con entrega a domicilio</a></h3>
+        <p>Sistema para tiendas que entregan a domicilio. Acompaña cada pedido en <b>siete etapas</b> y da a cada persona <b>solo la pantalla que necesita</b>: cliente, surtidor, empacador, conductor y Torre de Control.</p>
+        <dl class="ficha"><div><dt>Cliente</dt><dd>Producto propio de BoranOS.py, para tiendas que surten y entregan sus pedidos.</dd></div><div><dt>Problema</dt><dd>Saber en qué etapa va cada pedido y comprobar que se entregó.</dd></div><div><dt>Zona</dt><dd>Ciudad de México y empresas de México</dd></div></dl>
+        <ul class="checks">
+          <li><b>Surtido en tienda</b> ordenado por pasillo, con sustitutos cuando un producto se agota.</li>
+          <li><b>Empaque</b> con bultos, peso y etiqueta QR lista para imprimir.</li>
+          <li><b>Rutas</b> que asignan conductor según cercanía y capacidad, y ordenan las paradas.</li>
+          <li><b>Seguimiento en mapa</b> para el cliente, con hora estimada y sin crear una cuenta.</li>
+          <li><b>Entrega con firma y foto</b>, también sin señal: se guarda en el teléfono y se envía al volver la conexión.</li>
+          <li><b>Incidencias y devoluciones</b>: el cliente reagenda desde su enlace, y la Torre ve las tasas por categoría.</li>
+        </ul>
+        <div class="stack"><span>PHP 8.3</span><span>SQLite</span><span>JavaScript</span><span>PWA sin conexión</span><span>GPS</span><span>Leaflet / OpenStreetMap</span><span>QR</span></div>
+        <p class="ver-caso"><a href="/demos/umilla/#caso-de-uso">Leer el caso de uso: sistema de última milla para tiendas con entrega a domicilio</a></p>
+        <div class="cta">
+          <a class="btn btn-c" href="https://umilla.boranos-py.com/demo/" target="_blank" rel="noopener">Probar la demo de UMILLA →</a>
+          <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/525564359939?text=Hola,%20me%20interesa%20un%20sistema%20de%20%C3%BAltima%20milla%20como%20UMILLA">Quiero uno así</a>
+        </div>
+      </div>
+      <a class="mock" href="https://umilla.boranos-py.com/demo/" target="_blank" rel="noopener" aria-label="Abrir la demo de UMILLA">
+        <div class="mock-bar"><i></i><i></i><i></i><span>umilla.boranos-py.com/demo</span></div>
+        <div class="mock-body">
+          <div style="display:flex;gap:12px;align-items:center"><img src="https://umilla.boranos-py.com/icono-192.png" alt="Logo de UMILLA" width="52" height="52" loading="lazy" style="border-radius:12px"><div><div style="color:#fff;font-weight:700">UMILLA</div><div style="color:var(--muted)">Tu pedido va en camino</div></div></div>
+          <div class="mock-kpis"><div>Etapa<b>5 de 7</b></div><div>Llegada<b>15:11</b></div><div>Bultos<b>2</b></div></div>
+          <div class="mock-row c"><span>Leche agotada · sustituto aceptado</span><em>surtido</em></div>
+          <div class="mock-row"><span>Entregado · firma y foto</span><em>prueba</em></div>
+          <div class="mock-row m"><span>Acceso bloqueado · reagendado</span><em>alerta</em></div>
+        </div>
+      </a>
+    </article>
+
+    <!-- Proyecto 4 -->
+    <article class="project reveal">
+      <div>
+        <div class="tagline">App web · Gratis + plan Pro · En producción</div>
+        <h3>BoranOS.py PDF Studio</h3>
+        <p>Herramienta para trabajar con PDF que corre <b>100% en tu navegador</b>: tus documentos nunca se suben a ningún servidor. Se instala como app de escritorio y funciona sin internet.</p>
+        <ul class="checks">
+          <li><b>Unir</b> varios PDF ordenándolos con arrastrar y soltar.</li>
+          <li><b>Dividir</b> por rangos, por página o cada N páginas.</li>
+          <li><b>Organizar</b>: reordenar, rotar, duplicar y eliminar páginas, con deshacer.</li>
+          <li><b>Firmar</b> a mano o con imagen, poner sellos y agregar texto o imágenes que se mueven libremente.</li>
+          <li><b>Rellenar formularios</b> PDF y guardarlos aplanados o editables.</li>
+          <li><b>Exportar</b> a PDF o a imágenes PNG en alta resolución.</li>
+          <li><b>Pro:</b> facturas y cotizaciones con tu logo y cálculo de IVA, reportes técnicos o ejecutivos con tablas, y un editor de documentos tipo Word que extrae el texto de un PDF y exporta un PDF nuevo. Prueba gratis de 30 días.</li>
+        </ul>
+        <div class="stack"><span>React</span><span>TypeScript</span><span>Vite</span><span>PDF.js</span><span>pdf-lib</span><span>TipTap</span><span>PWA</span><span>PHP</span></div>
+        <div class="cta">
+          <a class="btn btn-c" href="https://pdf.boranos-py.com/" target="_blank" rel="noopener">Abrir PDF Studio →</a>
+          <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/525564359939?text=Hola,%20me%20interesa%20una%20herramienta%20web%20como%20PDF%20Studio">Quiero una app así</a>
+        </div>
+      </div>
+      <a class="mock" href="https://pdf.boranos-py.com/" target="_blank" rel="noopener" aria-label="Abrir BoranOS.py PDF Studio">
+        <div class="mock-bar"><i></i><i></i><i></i><span>pdf.boranos-py.com</span></div>
+        <div class="mock-body">
+          <div style="display:flex;gap:12px;align-items:center"><img src="favicon-192.png?v=2" alt="" width="48" height="48"><div><div style="color:#fff;font-weight:700">PDF Studio</div><div style="color:var(--muted)">Privado · sin conexión</div></div></div>
+          <div class="mock-row c"><span>⧉ Contrato.pdf + Anexo.pdf</span><em>unir</em></div>
+          <div class="mock-row"><span>✂ 1-3, 4- → 2 archivos (ZIP)</span><em>dividir</em></div>
+          <div class="mock-row m"><span>↻ Página 3 · 90°</span><em>rotar</em></div>
+        </div>
+      </a>
+    </article>
+
+    <!-- Proyecto 5 -->
+    <article class="project reveal">
+      <div>
+        <div class="tagline">En producción · Este sitio</div>
+        <h3>Sitio web y asistente de leads</h3>
+        <p>El sitio que estás viendo: páginas rápidas con SEO local y un asistente de chat que convierte visitas en clientes.</p>
+        <ul class="checks">
+          <li>Diseño propio, adaptado a celular y optimizado para Google.</li>
+          <li>Asistente de chat que guarda cada solicitud, avisa por correo y continúa en WhatsApp.</li>
+        </ul>
+        <div class="stack"><span>HTML / CSS / JS</span><span>WordPress</span><span>PHP</span><span>SEO local</span><span>Schema.org</span></div>
+        <div class="cta">
+          <a class="btn btn-c" href="/">Ver inicio</a>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="mock-bar"><i></i><i></i><i></i><span>boranos-py.com</span></div>
+        <div class="mock-body">
+          <div class="mock-row c"><span>💬 ¿Necesitas una cotización?</span><em>chat</em></div>
+          <div class="mock-row"><span>Nuevo lead · Reparación · Laptop</span><em>panel</em></div>
+          <div class="mock-row m"><span>✉ Aviso por correo enviado</span><em>auto</em></div>
+          <div class="mock-kpis"><div>Páginas<b>6</b></div><div>Categorías<b>4</b></div><div>SEO<b>Local</b></div></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="head reveal"><h2>¿Tu empresa está lista para la <span>reforma</span>?</h2></div>
+    <p class="odoo-intro reveal">La jornada máxima semanal baja de forma gradual hasta llegar a 40 horas, y desde el <b>1 de enero de 2027</b> el registro electrónico de la jornada es obligatorio. No llevarlo puede costar de <b>250 a 5,000 UMA por cada trabajador afectado</b>.</p>
+    <div class="law reveal">
+      <div><b>48 h</b><small>2026</small></div>
+      <div><b>46 h</b><small>2027</small></div>
+      <div><b>44 h</b><small>2028</small></div>
+      <div><b>42 h</b><small>2029</small></div>
+      <div><b>40 h</b><small>2030</small></div>
+    </div>
+    <p class="disclaimer">Jornada máxima semanal por año. Las cifras son informativas: el sistema permite ajustar cada parámetro conforme a la publicación oficial.</p>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="head reveal"><h2>Cómo <span>trabajo</span></h2></div>
+    <div class="steps">
+      <div class="step reveal"><h3>Análisis</h3><p>Entiendo tu proceso actual, tus reglas y qué información necesitas.</p></div>
+      <div class="step reveal"><h3>Prototipo</h3><p>Te muestro una demo navegable como la de arriba antes de programar todo.</p></div>
+      <div class="step reveal"><h3>Desarrollo</h3><p>Construyo por fases, con entregas que puedes probar en cada etapa.</p></div>
+      <div class="step reveal"><h3>Implementación</h3><p>Instalo en tu servidor o en la nube, capacito a tu equipo y doy soporte.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer id="contacto">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <div><h2>¿Tienes un proceso que <span>automatizar</span>?</h2><p>Cuéntame qué necesitas y te propongo una solución a la medida.</p><p class="hours-line">Horario de atención: Lunes a viernes · 9:00 a 18:00</p></div>
+      <div class="cta">
+        <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/525564359939?text=Hola,%20me%20gustar%C3%ADa%20cotizar%20un%20desarrollo%20a%20la%20medida"><svg><use href="#i-wa"/></svg> WhatsApp</a>
+        <a class="btn btn-cyan" href="mailto:david.lopez@boranos-py.com"><svg><use href="#i-mail"/></svg> Correo</a>
+      </div>
+    </div>
+    <h2 class="otros-t">Otros servicios</h2>
+    <div class="others">
+      <a class="other reveal" href="desarrollo-web.html"><span>Web y ERP con Odoo<small>Optimización web e implementación de Odoo</small></span>→</a>
+      <a class="other reveal" href="reparacion.html"><span>Reparación de Laptops y PC<small>Diagnóstico, reparación y mantenimiento preventivo</small></span>→</a>
+    </div>
+    <a class="sello reveal" href="aviso-de-privacidad.html">
+      <span class="sello-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+      <span class="sello-texto">
+        <b>Tus datos están protegidos</b>
+        <small>Tu información personal y la de tu empresa (nómina, personal, ventas) es confidencial, viaja cifrada y nunca se vende ni se comparte.</small>
+        
+      </span>
+      <span class="sello-ir">Conoce cómo te protegemos →</span>
+    </a>
+  </div>
+  <div class="base">
+    <div class="wrap">
+      <div class="pie">
+        <a href="/" class="brand"><img src="/logo-simbolo.svg" alt="" width="44" height="50"><span class="marca"><span>Boran<span class="os">OS</span>.py</span><small>Soluciones Tecnológicas Integrales</small></span></a>
+        <ul><li><a href="/portafolio">Proyectos</a></li><li><a href="/desarrollo-web.html">Web y ERP</a></li><li><a href="/reparacion.html">Reparación</a></li><li><a href="/contacto/">Contacto</a></li><li><a href="/aviso-de-privacidad.html">Aviso de privacidad</a></li></ul>
+      </div>
+      <div class="firma"><p>© <span id="y">2026</span> BoranOS.py — Soluciones Tecnológicas Integrales</p><p>Miembro del Microsoft AI Cloud Partner Program · Partner ID 7217123</p></div>
+    </div>
+  </div>
+</footer>
+
+<a class="float-wa" target="_blank" rel="noopener" aria-label="WhatsApp" href="https://wa.me/525564359939?text=Hola,%20me%20gustar%C3%ADa%20una%20cotizaci%C3%B3n"><svg><use href="#i-wa"/></svg></a>
+
+<script src="/site.js?v=2"></script>
+<script src="/chat.js?v=9" defer></script>
+<script src="/barra-demo.js?v=4" defer></script>
+</body>
+</html>

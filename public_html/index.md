@@ -43,7 +43,7 @@ El diagnóstico para negocios es gratis. Los proyectos y reparaciones se cotizan
 - [UMILLA](https://umilla.boranos-py.com/demo/): logística del pedido a la devolución, con etiqueta QR y firma de entrega
 - [BoranOS.py PDF Studio](https://pdf.boranos-py.com/): une, divide, firma y edita PDF en tu navegador, sin subir archivos
 
-Las demos usan datos de ejemplo. Más detalle en el [portafolio](https://boranos-py.com/portafolio.html).
+Las demos usan datos de ejemplo. Más detalle en el [portafolio](https://boranos-py.com/portafolio).
 
 ## Contacto
 
