@@ -26,107 +26,42 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": [
-        "LocalBusiness",
-        "ComputerStore"
-      ],
-      "@id": "https://boranos-py.com/#negocio",
-      "name": "BoranOS.py",
-      "description": "Desarrollo web, apps a medida, implementación de ERP Odoo, Microsoft 365 y reparación de laptops y PC en Álvaro Obregón, Ciudad de México.",
-      "url": "https://boranos-py.com/",
-      "logo": "https://boranos-py.com/logo.png?v=2",
-      "image": "https://boranos-py.com/logo.png?v=2",
-      "telephone": "+52 55 6435 9939",
-      "email": "david.lopez@boranos-py.com",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Álvaro Obregón",
-        "addressRegion": "Ciudad de México",
-        "postalCode": "01510",
-        "addressCountry": "MX"
-      },
-      "openingHoursSpecification": [
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday"
-          ],
-          "opens": "09:00",
-          "closes": "18:00"
-        }
-      ],
-      "areaServed": [
-        {
-          "@type": "City",
-          "name": "Ciudad de México"
-        },
-        {
-          "@type": "AdministrativeArea",
-          "name": "Álvaro Obregón"
-        }
-      ],
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "telephone": "+52 55 6435 9939",
-        "contactType": "customer service",
-        "availableLanguage": "es"
-      },
-      "makesOffer": {
-        "@id": "https://boranos-py.com/#diagnostico-gratis"
-      }
-    },
-    {
-      "@type": "Offer",
-      "@id": "https://boranos-py.com/#diagnostico-gratis",
-      "name": "Diagnóstico gratis para tu negocio",
-      "price": "0",
-      "priceCurrency": "MXN",
-      "url": "https://boranos-py.com/contacto/"
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://boranos-py.com/#sitio",
-      "name": "BoranOS.py",
-      "url": "https://boranos-py.com/",
-      "inLanguage": "es-MX",
-      "publisher": {
-        "@id": "https://boranos-py.com/#negocio"
-      }
-    },
-    {
-      "@type": "Service",
-      "@id": "https://boranos-py.com/#servicio-web",
-      "name": "Optimización Web y Desarrollo de ERP",
-      "description": "Sitios web con SEO, tiendas en línea, apps a medida e implementación de ERP con Odoo.",
-      "url": "https://boranos-py.com/desarrollo-web.html",
-      "provider": {
-        "@id": "https://boranos-py.com/#negocio"
-      },
-      "areaServed": {
-        "@type": "City",
-        "name": "Ciudad de México"
-      }
-    },
-    {
-      "@type": "Service",
-      "@id": "https://boranos-py.com/#servicio-reparacion",
-      "name": "Reparación de Laptops y PC",
-      "description": "Diagnóstico, reparación de hardware, formateo, eliminación de virus y mantenimiento preventivo.",
-      "url": "https://boranos-py.com/reparacion.html",
-      "provider": {
-        "@id": "https://boranos-py.com/#negocio"
-      },
-      "areaServed": {
-        "@type": "City",
-        "name": "Ciudad de México"
-      }
-    }
+  "@graph": [{
+  "@type": ["LocalBusiness", "ComputerStore"],
+  "@id": "https://boranos-py.com/#negocio",
+  "name": "BoranOS.py",
+  "description": "Desarrollo web, apps a medida, implementación de ERP Odoo, Microsoft 365 y reparación de laptops y PC en Álvaro Obregón, Ciudad de México.",
+  "url": "https://boranos-py.com/",
+  "logo": "https://boranos-py.com/logo.png?v=2",
+  "image": "https://boranos-py.com/logo.png?v=2",
+  "telephone": "+52 55 6435 9939",
+  "email": "david.lopez@boranos-py.com",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Álvaro Obregón",
+    "addressRegion": "Ciudad de México",
+    "postalCode": "01510",
+    "addressCountry": "MX"
+  },
+  "openingHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "09:00", "closes": "18:00" }
+  ],
+  "areaServed": [
+    { "@type": "City", "name": "Ciudad de México" },
+    { "@type": "AdministrativeArea", "name": "Álvaro Obregón" }
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+52 55 6435 9939",
+    "contactType": "customer service",
+    "availableLanguage": "es"
+  },
+  "makesOffer": { "@id": "https://boranos-py.com/#diagnostico-gratis" }
+  },
+  { "@type": "Offer", "@id": "https://boranos-py.com/#diagnostico-gratis", "name": "Diagnóstico gratis para tu negocio", "price": "0", "priceCurrency": "MXN", "url": "https://boranos-py.com/contacto/" },
+  { "@type": "WebSite", "@id": "https://boranos-py.com/#sitio", "name": "BoranOS.py", "url": "https://boranos-py.com/", "inLanguage": "es-MX", "publisher": { "@id": "https://boranos-py.com/#negocio" } },
+  { "@type": "Service", "@id": "https://boranos-py.com/#servicio-web", "name": "Optimización Web y Desarrollo de ERP", "description": "Sitios web con SEO, tiendas en línea, apps a medida e implementación de ERP con Odoo.", "url": "https://boranos-py.com/desarrollo-web.html", "provider": { "@id": "https://boranos-py.com/#negocio" }, "areaServed": { "@type": "City", "name": "Ciudad de México" } },
+  { "@type": "Service", "@id": "https://boranos-py.com/#servicio-reparacion", "name": "Reparación de Laptops y PC", "description": "Diagnóstico, reparación de hardware, formateo, eliminación de virus y mantenimiento preventivo.", "url": "https://boranos-py.com/reparacion.html", "provider": { "@id": "https://boranos-py.com/#negocio" }, "areaServed": { "@type": "City", "name": "Ciudad de México" } }
   ]
 }
 </script>
