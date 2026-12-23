@@ -1,0 +1,4 @@
+# La tarjeta es pública: permite leerla desde clientes en el navegador
+<IfModule mod_headers.c>
+  Header set Access-Control-Allow-Origin "*"
+</IfModule>

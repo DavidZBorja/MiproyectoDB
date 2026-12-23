@@ -1,0 +1,68 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0.0",
+  "protocolVersion": "2025-11-25",
+  "name": "boranos-py",
+  "serverInfo": {
+    "name": "boranos-py",
+    "title": "BoranOS.py",
+    "version": "1.0.0"
+  },
+  "description": "Información pública de BoranOS.py: servicios, proyectos con demo y contacto. Solo lectura.",
+  "documentationUrl": "https://boranos-py.com/llms.txt",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://boranos-py.com/mcp/"
+  },
+  "capabilities": {
+    "tools": {}
+  },
+  "authentication": {
+    "required": false
+  },
+  "instructions": "Usa estas herramientas para conocer los servicios, proyectos y datos de contacto de BoranOS.py en Ciudad de México. Los precios se cotizan según el caso.",
+  "tools": [
+    {
+      "name": "listar_servicios",
+      "title": "Servicios",
+      "description": "Lista los servicios de BoranOS.py con su descripción y enlace.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "listar_proyectos",
+      "title": "Proyectos y demos",
+      "description": "Lista los proyectos de BoranOS.py con enlace a su demo en línea.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "obtener_contacto",
+      "title": "Contacto",
+      "description": "Devuelve WhatsApp, correo, horario, ubicación y páginas de contacto de BoranOS.py.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
