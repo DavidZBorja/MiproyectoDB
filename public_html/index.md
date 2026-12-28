@@ -32,7 +32,7 @@ Miembro del Microsoft AI Cloud Partner Program (Partner ID: 7217123).
 
 ## Costos
 
-El diagnóstico gratis es para proyectos web, Microsoft 365 u Odoo. La revisión de equipos cuesta $100 en taller; a domicilio no tiene costo si se autoriza la reparación y, si no, la visita cuesta de $250 a $350. Póliza de mantenimiento para negocios: de $250 a $350 al mes por equipo, paquete mínimo desde $1,500 al mes. Precios en MXN; las reparaciones se cotizan según la falla. Los proyectos se cotizan según el caso, y el costo se informa antes de empezar.
+El diagnóstico gratis es para proyectos web, Microsoft 365 u Odoo. La revisión de equipos cuesta $100 en taller; a domicilio no tiene costo si se autoriza la reparación y, si no, la visita cuesta de $250 a $350. Póliza de mantenimiento para negocios: de $250 a $350 al mes por equipo, paquete mínimo desde $1,500 al mes. Precios en MXN; las reparaciones se cotizan según la falla. Páginas web: de una sección desde $4,000 y de 4 a 6 secciones desde $7,500, con dominio .com o .com.mx y hosting incluidos el primer año; después, renovación de $1,500 al año. Arreglo de un sitio actual desde $1,800. Odoo: licencias según sus precios oficiales e implementación por cotización. Los demás proyectos se cotizan según el caso, y el costo se informa antes de empezar.
 
 ## Proyectos
 

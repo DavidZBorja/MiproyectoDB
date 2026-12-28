@@ -334,6 +334,7 @@
   var FAQ = [
     { k: 'horario', t: '🕘 Horarios' },
     { k: 'costo', t: '💲 Costo de revisión' },
+    { k: 'costoweb', t: '💻 Precio de páginas web' },
     { k: 'donde', t: '📍 ¿Dónde están?' },
     { k: 'pago', t: '💳 Formas de pago' },
     { k: 'odoo', t: '🟣 ¿Qué es Odoo?' },
@@ -342,6 +343,7 @@
   var RESP = {
     horario: HOURS,
     costo: 'La revisión de tu equipo cuesta $100 en nuestro taller. A domicilio no tiene costo si autorizas la reparación; si no, la visita cuesta entre $250 y $350. Para negocios hay póliza de mantenimiento desde $1,500 al mes.',
+    costoweb: 'Una página de una sección cuesta desde $4,000 y un sitio de 4 a 6 secciones, desde $7,500, con dominio y hosting incluidos el primer año. Después, la renovación es de $1,500 al año. Tiendas, sistemas y Odoo se cotizan según lo que necesites.',
     donde: 'Estamos en Álvaro Obregón, Ciudad de México. Escríbenos por WhatsApp y te compartimos la dirección al agendar.',
     pago: (TIENDA_ACTIVA ? 'Las compras de la tienda en línea se pagan en Mercado Libre: tarjeta, OXXO o Mercado Pago. ' : '') + 'Para los servicios te confirmamos las formas de pago al cotizar.',
     odoo: 'Odoo es un sistema (ERP) que junta en un solo lugar ventas, inventario, facturación, contabilidad, compras, sitio web y más. Somos Partner oficial y lo implementamos a la medida de tu negocio.'
