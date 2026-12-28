@@ -1,0 +1,36 @@
+/* Colores de BoranOS.py sobre Bootstrap 5 (tema oscuro) */
+[data-bs-theme=dark] { --bs-body-bg: #0f172a; --bs-body-color: #e2e8f0; --bs-border-color: #334155; --bs-secondary-color: #a3b1c6; --bs-tertiary-bg: #1e293b; }
+.card, .modal-content, .navbar { --bs-card-bg: #1e293b; --bs-modal-bg: #1e293b; background: #1e293b; }
+.table { --bs-table-bg: transparent; }
+.table th { font-size: .82rem; font-weight: 600; color: var(--bs-secondary-color); white-space: nowrap; }
+.btn-primary { --bs-btn-bg: #06b6d4; --bs-btn-border-color: #06b6d4; --bs-btn-color: #0f172a; --bs-btn-hover-bg: #22d3ee; --bs-btn-hover-border-color: #22d3ee; --bs-btn-hover-color: #0f172a; --bs-btn-active-bg: #22d3ee; --bs-btn-active-color: #0f172a; --bs-btn-disabled-bg: #06b6d4; --bs-btn-disabled-border-color: #06b6d4; --bs-btn-disabled-color: #0f172a; font-weight: 600; }
+.progress-bar { background: #06b6d4; }
+.marca { font-weight: 700; }
+.marca span { color: #6d8bff; }
+.marca small { margin-left: .5rem; font-weight: 500; color: var(--bs-secondary-color); }
+
+.acceso { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.acceso main { width: min(100%, 400px); }
+
+.metrica { width: 100%; height: 100%; padding: .9rem 1rem; text-align: left; background: #1e293b; border: 1px solid var(--bs-border-color); border-radius: .6rem; color: inherit; }
+.metrica:hover, .metrica.activa { border-color: #22d3ee; }
+.metrica:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+.metrica span { display: block; font-size: .85rem; color: var(--bs-secondary-color); }
+.metrica b { font-size: 1.7rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+.nombre { padding: 0; border: 0; background: none; color: #fff; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+.nombre:hover { color: #22d3ee; text-decoration: underline; }
+.sub { font-size: .84rem; color: var(--bs-secondary-color); overflow-wrap: anywhere; }
+.mal { color: #fca5a5; }
+.bien { color: #86efac; }
+.medio { color: #fcd34d; }
+.p-Alta { background: #b91c1c; color: #fff; }
+.p-Media { background: #fcd34d; color: #1f2937; }
+.p-Baja { background: #475569; color: #fff; }
+.opp { background: #164e63; color: #cffafe; font-weight: 500; }
+.e-sel { min-width: 8.2rem; }
+.datos { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .35rem 1rem; margin-bottom: 1.25rem; }
+.datos dt { font-weight: 500; color: var(--bs-secondary-color); }
+.datos dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 575.98px) { .datos { grid-template-columns: 1fr; gap: 0; } .datos dd { margin-bottom: .5rem; } }
+.btn-outline-secondary { --bs-btn-color: #cbd5e1; --bs-btn-border-color: #64748b; --bs-btn-disabled-color: #94a3b8; }
