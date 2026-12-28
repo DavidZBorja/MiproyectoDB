@@ -134,7 +134,7 @@ y = casillas(y, 'medio', 'Respondió por', ['Firma', 'WhatsApp', 'Correo'])
 y = fila(y, [('fecha_aut', 'Fecha y hora de la respuesta', 1), ('firma_nota', 'Referencia del mensaje, si no firmó', 2)])
 y = seccion(y - 4, 'Entrega')
 y = area(y, 'trabajo', 'Trabajo realizado', 40)
-y = fila(y, [('fecha_ent', 'Fecha de entrega', 1), ('pagado', 'Total pagado ($)', 1), ('garantia', 'Garantía (días naturales)', 1, '30')])
+y = fila(y, [('fecha_ent', 'Fecha de entrega', 1), ('pagado', 'Total pagado ($)', 1), ('garantia', 'Garantía (días naturales)', 1, '90')])
 y = casillas(y, 'prueba', 'Al entregar', ['Se probó frente al cliente', 'Se devolvieron los accesorios', 'Se devolvieron las piezas cambiadas'])
 y = seccion(y - 4, 'Condiciones')
 for t in [
