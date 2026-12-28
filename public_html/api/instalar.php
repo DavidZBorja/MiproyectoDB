@@ -4,12 +4,26 @@ declare(strict_types=1);
 require __DIR__ . '/includes/inicio.php';
 iniciar_sesion();
 
+// Carpeta privada para config.local.php, fuera de lo que se publica en internet
+$carpeta = dirname(__DIR__, 2) . '/prospector-data';
+if (!is_dir($carpeta)) {
+    mkdir($carpeta, 0700);
+}
+if (cfg('bd_nombre') === '') {
+    exit('Falta config.local.php en la carpeta prospector-data.');
+}
+
 $hayUsuarios = static function (): bool {
     return bd()->query("SHOW TABLES LIKE 'usuarios'")->fetchColumn() !== false && (int) bd()->query('SELECT COUNT(*) FROM usuarios')->fetchColumn() > 0;
 };
 if ($hayUsuarios()) {
     header('Location: login.php');
     exit;
+}
+// Las tablas se crean solo si no existen
+$sql = (string) preg_replace('/^\s*--.*$/m', '', (string) file_get_contents(__DIR__ . '/schema.sql'));
+foreach (array_filter(array_map('trim', explode(';', $sql))) as $orden) {
+    bd()->exec($orden);
 }
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -28,10 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($clave !== ($_POST['clave2'] ?? '')) {
         $error = 'Las contraseñas no coinciden.';
     } else {
-        $sql = (string) preg_replace('/^\s*--.*$/m', '', (string) file_get_contents(__DIR__ . '/schema.sql'));
-        foreach (array_filter(array_map('trim', explode(';', $sql))) as $orden) {
-            bd()->exec($orden);
-        }
         if (!$hayUsuarios()) {
             consulta('INSERT INTO usuarios (usuario, clave_hash) VALUES (?, ?)', [$usuario, password_hash($clave, PASSWORD_DEFAULT)]);
         }

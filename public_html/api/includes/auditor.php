@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/leads.php';
 
 const TIEMPO_CURL = 5;      // segundos por petición
-const TIEMPO_TOTAL = 22;    // segundos por prospecto, por debajo del límite del hosting
+const TIEMPO_TOTAL = 32;    // segundos por prospecto, por debajo del límite del hosting
 
 // Giros que suelen trabajar con varias computadoras
 const GIROS_EQUIPO = ['contab', 'contador', 'despacho', 'abogad', 'juridic', 'notari', 'clinic', 'dental', 'dentist', 'hospital', 'laborator', 'escuela',
@@ -53,7 +53,11 @@ function pedir(string $url): array
         CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; ProspectorTI/1.0)',
         CURLOPT_HTTPHEADER => ['Accept: text/html,*/*', 'Accept-Language: es-MX,es;q=0.9'],
-        CURLOPT_WRITEFUNCTION => static fn ($c, string $trozo): int => 0,   // corta al llegar el contenido
+        // Corta al llegar el contenido; en una redirección no, porque cURL perdería el destino
+        CURLOPT_WRITEFUNCTION => static function ($c, string $trozo): int {
+            $h = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+            return $h >= 300 && $h < 400 ? strlen($trozo) : 0;
+        },
     ]);
     curl_exec($c);
     $http = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
@@ -98,11 +102,15 @@ function auditar_web(string $url, ?callable $pedir = null): array
     $ruta = preg_replace('~^https?://[^/]+~', '', $url) ?: '/';
 
     $s = visitar("https://$host$ruta", $pedir, $limite);
-    // Muchos dominios solo responden con www, o solo sin www
-    if ($s['errno'] === CURLE_COULDNT_RESOLVE_HOST && $s['final'] === "https://$host$ruta") {
+    // Un fallo de conexión puede ser pasajero: se intenta otra vez antes de darlo por caído
+    if (in_array($s['errno'], [CURLE_COULDNT_CONNECT, CURLE_OPERATION_TIMEDOUT, CURLE_SSL_CONNECT_ERROR, CURLE_GOT_NOTHING, CURLE_RECV_ERROR], true)) {
+        $s = visitar("https://$host$ruta", $pedir, $limite);
+    }
+    // Muchos dominios solo funcionan bien con www, o solo sin www
+    if ($s['errno'] && parse_url($s['final'], PHP_URL_HOST) === $host) {
         $otro = str_starts_with($host, 'www.') ? substr($host, 4) : "www.$host";
         $s2 = visitar("https://$otro$ruta", $pedir, $limite);
-        if ($s2['errno'] !== CURLE_COULDNT_RESOLVE_HOST) {
+        if ($s2['errno'] === 0) {
             [$s, $host] = [$s2, $otro];
         }
     }
