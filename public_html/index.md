@@ -32,7 +32,7 @@ Miembro del Microsoft AI Cloud Partner Program (Partner ID: 7217123).
 
 ## Costos
 
-El diagnóstico para negocios es gratis. Los proyectos y reparaciones se cotizan según el caso, y el costo se informa antes de empezar.
+El diagnóstico gratis es para proyectos web, Microsoft 365 u Odoo. La revisión de equipos cuesta $100 en taller; a domicilio no tiene costo si se autoriza la reparación y, si no, la visita cuesta de $250 a $350. Póliza de mantenimiento para negocios: de $250 a $350 al mes por equipo, paquete mínimo desde $1,500 al mes. Precios en MXN; las reparaciones se cotizan según la falla. Los proyectos se cotizan según el caso, y el costo se informa antes de empezar.
 
 ## Proyectos
 
@@ -49,7 +49,7 @@ Las demos usan datos de ejemplo. Más detalle en el [portafolio](https://boranos
 
 - WhatsApp: [55 6435 9939](https://wa.me/525564359939)
 - Correo: [david.lopez@boranos-py.com](mailto:david.lopez@boranos-py.com)
-- Ubicación: Álvaro Obregón, C.P. 01510, Ciudad de México
+- Ubicación: Álvaro Obregón, Ciudad de México
 - Horario: lunes a viernes, 9:00 a 18:00
 - [Formulario de contacto](https://boranos-py.com/contacto/)
 - [Aviso de privacidad](https://boranos-py.com/aviso-de-privacidad)

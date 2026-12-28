@@ -35,16 +35,18 @@ function mensaje_whatsapp(array $l, string $firma): string
         'sin_dominio' => 'no encontré un correo con dominio propio. Puedo ayudarles a tener cuentas con el nombre de su empresa en Microsoft 365',
     ][$l['correo_estado']] ?? '';
 
+    $oferta = '¿Les gustaría un diagnóstico sin costo?';
     if ($web !== '') {
         $cuerpo = ucfirst($web) . '.' . ($l['opp_m365'] ? ' También los puedo apoyar con su correo empresarial en Microsoft 365.' : '');
     } elseif ($l['opp_m365'] && $correo !== '') {
         $cuerpo = 'Noté que ' . $correo . '.';
     } elseif ($l['opp_mantenimiento']) {
+        $oferta = '¿Les gustaría una cotización para sus equipos?';   // la revisión de equipos sí tiene costo
         $cuerpo = 'Ayudo a negocios como el suyo con el mantenimiento de sus computadoras: limpieza, equipos lentos, respaldos y soporte.';
     } else {
         $cuerpo = 'Ayudo a negocios con sitios web, Microsoft 365 y mantenimiento de equipos de cómputo.';
     }
-    return "Hola, buen día. Soy $firma. Me dirijo a {$l['nombre']}.\n\n$cuerpo\n\n¿Les gustaría una revisión sin costo? Si prefieren que no les escriba, díganme y con gusto los retiro de mi lista.";
+    return "Hola, buen día. Soy $firma. Me dirijo a {$l['nombre']}.\n\n$cuerpo\n\n$oferta Si prefieren que no les escriba, díganme y con gusto los retiro de mi lista.";
 }
 
 /** Agrega a la fila lo que necesita la interfaz. */
