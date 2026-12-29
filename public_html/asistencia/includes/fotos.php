@@ -56,6 +56,19 @@ function borrar_fotos_viejas(array $empresa): void
     }
 }
 
+/** Borra todas las fotos y el logo de una empresa eliminada. */
+function borrar_archivos_empresa(int $empresa): void
+{
+    foreach (glob(carpeta_fotos($empresa) . '/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]', GLOB_ONLYDIR) ?: [] as $d) {
+        array_map('unlink', glob($d . '/*.jpg') ?: []);
+        @rmdir($d);
+    }
+    @rmdir(carpeta_fotos($empresa));
+    foreach ([0, 180, 192, 512] as $n) {
+        @unlink(ruta_logo($empresa, $n));
+    }
+}
+
 /** Foto, mapa y avisos de una checada, para el panel. */
 function evidencia(array $c, array $empresa): string
 {

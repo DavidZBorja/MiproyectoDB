@@ -14,7 +14,7 @@ function cabeza(string $titulo, string $clase = '', string $app = '', ?array $ma
 <meta name="robots" content="noindex">
 <title><?= e($titulo) ?> · Asistencia</title>
 <link rel="icon" href="<?= $marca && $marca['logo'] ? e(url_marca($marca, '192')) : '/assets/favicon.svg' ?>">
-<link rel="stylesheet" href="/assets/app.css?v=5">
+<link rel="stylesheet" href="/assets/app.css?v=6">
 <?php if ($marca && $marca['color'] !== ''): ?><link rel="stylesheet" href="<?= e(url_marca($marca, 'css')) ?>">
 <?php endif; ?>
 <?php if ($app !== ''): ?>

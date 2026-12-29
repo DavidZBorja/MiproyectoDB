@@ -112,3 +112,5 @@ a.et { text-decoration: none; }
 .junto { white-space: nowrap; }
 #c-listo .boton { margin: .25rem; }
 .barra .marca.empresa { max-width: 330px; }
+.zona-peligro { border: 2px solid var(--rojo); }
+.rojo-txt { color: var(--rojo); }

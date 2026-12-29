@@ -9,7 +9,7 @@ if ($ADMIN) {
 }
 $menu = $EMP ? $menu : [];
 if ($U['rol'] === 'general') {
-    $menu += ['empresas' => 'Empresas'];
+    $menu += ['empresas' => 'Configuración/Empresa'];
 }
 $permitidas = $menu + ['cuenta' => ''] + ($EMP ? ['dia' => ''] : []);
 $p = texto($_GET, 'p', 20) ?: ($EMP ? 'hoy' : 'empresas');
