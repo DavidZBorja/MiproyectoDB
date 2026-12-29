@@ -67,8 +67,8 @@ function etiqueta_estado(string $estado): string
 {
     $c = match ($estado) {
         'Completa', 'Trabajando', 'aceptada' => 'verde',
-        'En descanso', 'pendiente' => 'ambar',
-        'Falta salida', 'Falta entrada', 'Revisar descansos', 'rechazada' => 'rojo',
+        'En comida', 'pendiente' => 'ambar',
+        'Falta salida', 'Falta entrada', 'Revisar comida', 'rechazada' => 'rojo',
         default => 'gris',
     };
     return '<span class="et ' . $c . '">' . e(mb_strtoupper(mb_substr($estado, 0, 1)) . mb_substr($estado, 1)) . '</span>';

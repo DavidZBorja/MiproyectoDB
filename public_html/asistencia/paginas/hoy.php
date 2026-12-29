@@ -1,10 +1,10 @@
 <?php
 $hoy = local(time(), $EMP['zona'], 'Y-m-d');
 $filas = [];
-$n = ['Trabajando' => 0, 'En descanso' => 0, 'Salió' => 0, 'Sin checar' => 0, 'Por revisar' => 0];
+$n = ['Trabajando' => 0, 'En comida' => 0, 'Salió' => 0, 'Sin checar' => 0, 'Por revisar' => 0];
 foreach (jornadas($EMP, empleados(), sumar_dias($hoy, -1), $hoy) as $emp => $ts) {
     $u = $ts ? end($ts) : null;
-    $activo = $u && in_array($u['estado'], ['Trabajando', 'En descanso'], true);
+    $activo = $u && in_array($u['estado'], ['Trabajando', 'En comida'], true);
     // Un turno de noche que empezó ayer sigue contando hoy
     if (!$activo && $u && $u['fecha'] !== $hoy) {
         if (in_array($u['estado'], ['Falta salida', 'Falta entrada'], true)) {

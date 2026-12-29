@@ -17,7 +17,9 @@ const ZONAS = [
     'America/Matamoros' => 'Frontera noreste',
     'America/Tijuana' => 'Noroeste (Baja California)',
 ];
-const TIPOS = ['entrada' => 'Entrada', 'descanso_inicio' => 'Inicio de descanso', 'descanso_fin' => 'Fin de descanso', 'salida' => 'Salida'];
+const TIPOS = ['entrada' => 'Entrada', 'descanso_inicio' => 'Salida a comer', 'descanso_fin' => 'Regreso de comer', 'salida' => 'Salida'];
+// En los botones, para no confundir la salida del día con la de comida
+const BOTONES = ['salida' => 'Salida, fin de jornada'] + TIPOS;
 const MODALIDADES = ['presencial' => 'Presencial', 'teletrabajo' => 'Teletrabajo', 'mixta' => 'Mixta'];
 const ROLES = ['general' => 'Administrador general', 'admin' => 'Administrador', 'supervisor' => 'Supervisor'];
 

@@ -47,7 +47,7 @@ function siguientes(?array $ultima, int $ahora): array
     if (!$ultima || $ultima['tipo'] === 'salida' || $ahora - utc($ultima['momento']) > TURNO_MAX) {
         return ['entrada'];
     }
-    return $ultima['tipo'] === 'descanso_inicio' ? ['descanso_fin', 'salida'] : ['salida', 'descanso_inicio'];
+    return $ultima['tipo'] === 'descanso_inicio' ? ['descanso_fin', 'salida'] : ['descanso_inicio', 'salida'];
 }
 
 function ultima_checada(int $empleado): ?array
@@ -131,13 +131,13 @@ function turnos(array $checadas, string $zona, int $ahora): array
         $x['descanso_min'] = intdiv($seg, 60);
         if ($x['entrada'] !== null && $x['salida'] !== null) {
             $x['min'] = max(0, intdiv($x['salida'] - $x['entrada'] - $seg, 60));
-            $x['estado'] = $x['revisar'] ? 'Revisar descansos' : 'Completa';
+            $x['estado'] = $x['revisar'] ? 'Revisar comida' : 'Completa';
         } elseif ($x['entrada'] === null) {
             $x['estado'] = 'Falta entrada';
         } elseif ($ahora - $x['ultima'] > TURNO_MAX || $i < count($r) - 1) {
             $x['estado'] = 'Falta salida';
         } else {
-            $x['estado'] = $x['pausa'] !== null ? 'En descanso' : 'Trabajando';
+            $x['estado'] = $x['pausa'] !== null ? 'En comida' : 'Trabajando';
         }
     }
     return $r;

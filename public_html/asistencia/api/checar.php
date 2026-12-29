@@ -25,7 +25,7 @@ $tipo = texto($d, 'tipo', 20);
 if ($tipo === '') {
     $u = ultima_checada((int) $emp['id']);
     responder(['ok' => true, 'nombre' => $emp['nombre'],
-        'acciones' => array_map(static fn (string $t): array => ['tipo' => $t, 'texto' => TIPOS[$t]], siguientes($u, time())),
+        'acciones' => array_map(static fn (string $t): array => ['tipo' => $t, 'texto' => BOTONES[$t]], siguientes($u, time())),
         'ultima' => $u ? TIPOS[$u['tipo']] . ', ' . local($u['momento'], $k['zona'], 'd/m/Y H:i') : '']);
 }
 $m = checar($emp, $tipo, 'kiosco', (int) $k['id']);

@@ -11,7 +11,7 @@ foreach ($todos as $x) {
 $q = http_build_query(['desde' => $desde, 'hasta' => $hasta, 'id' => $id]);
 $filas = [];
 $resumen = [];
-$malos = ['Falta salida', 'Falta entrada', 'Revisar descansos'];
+$malos = ['Falta salida', 'Falta entrada', 'Revisar comida'];
 foreach (jornadas($EMP, $lista, $desde, $hasta) as $emp => $ts) {
     if (!$ts) {
         continue;
@@ -35,7 +35,7 @@ usort($filas, static fn (array $a, array $b): int => [$b[1]['fecha'], $a[0]['num
 <p class="nota">"Extra" es el tiempo que pasa de la jornada diaria de cada empleado. El tope semanal y el pago se revisan aparte.</p>
 <h2>Detalle</h2>
 <?php if (count($filas) > 500): ?><p class="aviso ambar">Se muestran 500 registros. Descarga el Excel para verlos todos.</p><?php endif; ?>
-<div class="tabla"><table><thead><tr><th>Fecha</th><th>Empleado</th><th>Entrada</th><th>Salida</th><th>Descanso</th><th>Horas</th><th>Extra</th><th>Estado</th><th></th></tr></thead><tbody>
+<div class="tabla"><table><thead><tr><th>Fecha</th><th>Empleado</th><th>Entrada</th><th>Salida</th><th>Comida</th><th>Horas</th><th>Extra</th><th>Estado</th><th></th></tr></thead><tbody>
 <?php foreach (array_slice($filas, 0, 500) as [$emp, $t]): ?>
 <tr><td><?= e(date('d/m/Y', strtotime($t['fecha']))) ?></td><td><?= e($emp['nombre']) ?></td><td><?= $t['entrada'] ? e(local($t['entrada'], $EMP['zona'], 'H:i')) : '—' ?></td><td><?= $t['salida'] ? e(local($t['salida'], $EMP['zona'], 'H:i')) : '—' ?></td>
 <td><?= hm($t['descanso_min']) ?></td><td><?= hm($t['min']) ?></td><td><?= hm($t['extra']) ?></td><td><?= etiqueta_estado($t['estado']) ?><?= $t['corregida'] ? ' <span class="et gris">Corregida</span>' : '' ?></td><td><a href="/?p=dia&amp;id=<?= $emp['id'] ?>&amp;fecha=<?= e($t['fecha']) ?>">Revisar</a></td></tr>

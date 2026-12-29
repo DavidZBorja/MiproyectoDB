@@ -38,14 +38,14 @@ anotar("Descargó registros del $desde al $hasta");
 session_write_close();
 $resumen = [['Número', 'Nombre', 'Días con registro', 'Horas ordinarias', 'Horas extraordinarias', 'Registros por revisar']];
 $detalle = (static function () use ($EMP, $ADMIN, $z, $lista, $desde, $hasta, &$resumen): Generator {
-    yield ['Empresa', 'Razón social', 'Registro patronal', 'Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Fecha', 'Entrada', 'Salida', 'Inicio y fin de descansos', 'Descanso (min)', 'Horas trabajadas', 'Horas ordinarias', 'Horas extraordinarias', 'Estado', 'Corregida'];
+    yield ['Empresa', 'Razón social', 'Registro patronal', 'Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Fecha', 'Entrada', 'Salida', 'Salida y regreso de comida', 'Comida (min)', 'Horas trabajadas', 'Horas ordinarias', 'Horas extraordinarias', 'Estado', 'Corregida'];
     foreach (jornadas($EMP, $lista, $desde, $hasta) as $emp => $ts) {
         $ord = $ext = $rev = 0;
         foreach ($ts as $t) {
             $h = static fn (?int $m): string => $m === null ? '' : local($m, $z, 'Y-m-d H:i:s');
             $ord += $t['ord'];
             $ext += $t['extra'];
-            $rev += (int) in_array($t['estado'], ['Falta salida', 'Falta entrada', 'Revisar descansos'], true);
+            $rev += (int) in_array($t['estado'], ['Falta salida', 'Falta entrada', 'Revisar comida'], true);
             yield [$EMP['nombre'], $EMP['razon_social'], $EMP['registro_patronal'], (int) $emp['numero'], $emp['nombre'], $ADMIN ? $emp['curp'] : '', $emp['puesto'], $emp['area'], MODALIDADES[$emp['modalidad']], $t['fecha'], $h($t['entrada']), $h($t['salida']),
                 implode(', ', array_map(static fn (array $d): string => local($d[0], $z, 'H:i') . '-' . local($d[1], $z, 'H:i'), $t['descansos'])), $t['descanso_min'],
                 $t['min'] === null ? '' : round($t['min'] / 60, 2), round($t['ord'] / 60, 2), round($t['extra'] / 60, 2), $t['estado'], $t['corregida'] ? 'Sí' : 'No'];

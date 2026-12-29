@@ -48,7 +48,7 @@ if ($post) {
     } elseif ($accion === 'checar' && $remoto) {
         $tipo = texto($_POST, 'tipo', 20);
         $m = checar($yo, $tipo, 'teletrabajo');
-        avisar($m ? TIPOS[$tipo] . ' registrada a las ' . local($m, $z, 'H:i:s') . '.' : 'Esa checada ya no corresponde.', $m ? 'ok' : 'mal');
+        avisar($m ? 'Se registró: ' . TIPOS[$tipo] . ', ' . local($m, $z, 'H:i:s') . '.' : 'Esa checada ya no corresponde.', $m ? 'ok' : 'mal');
     } elseif ($accion === 'pedir') {
         $f = texto($_POST, 'fecha', 10);
         $det = texto($_POST, 'detalle', 500);
@@ -74,12 +74,12 @@ cabeza('Mis registros'); ?>
 <header class="barra"><p class="marca"><?= e($EMP['nombre']) ?></p><div class="yo"><?= e($yo['nombre']) ?><?= boton('salir', 'Salir') ?></div></header>
 <main class="panel angosto"><h1>Mis registros</h1><?php avisos(); ?>
 <?php if ($remoto): $u = ultima_checada((int) $yo['id']); ?><section class="caja"><h2>Checar en teletrabajo</h2><p><?= $u ? 'Último registro: ' . e(TIPOS[$u['tipo']] . ', ' . local($u['momento'], $z)) : 'Todavía no tienes registros.' ?></p><div class="acciones"><?php foreach (siguientes($u, time()) as $t) {
-    echo boton('checar', TIPOS[$t], ['tipo' => $t], '', 'grande');
+    echo boton('checar', BOTONES[$t], ['tipo' => $t], '', 'grande');
 } ?></div></section><?php endif; ?>
 <form class="filtros"><input type="hidden" name="e" value="<?= e($codigo) ?>"><?= campo('mes', 'Mes', $mes, 'type="month"') ?><button>Ver</button></form>
 <?php if (!$ts): ?><p class="vacio">No hay registros en este mes.</p><?php else: ?>
 <p>Total: <b><?= hm(array_sum(array_column($ts, 'min'))) ?></b> horas, <?= hm(array_sum(array_column($ts, 'extra'))) ?> sobre tu jornada diaria.</p>
-<div class="tabla"><table><thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Descanso</th><th>Horas</th><th>Estado</th></tr></thead><tbody><?php foreach ($ts as $t): ?><tr><td><?= e(date('d/m/Y', strtotime($t['fecha']))) ?></td><td><?= $t['entrada'] ? e(local($t['entrada'], $z, 'H:i')) : '—' ?></td><td><?= $t['salida'] ? e(local($t['salida'], $z, 'H:i')) : '—' ?></td><td><?= hm($t['descanso_min']) ?></td><td><?= hm($t['min']) ?></td><td><?= etiqueta_estado($t['estado']) ?><?= $t['corregida'] ? ' <span class="et gris">Corregida</span>' : '' ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
+<div class="tabla"><table><thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Comida</th><th>Horas</th><th>Estado</th></tr></thead><tbody><?php foreach ($ts as $t): ?><tr><td><?= e(date('d/m/Y', strtotime($t['fecha']))) ?></td><td><?= $t['entrada'] ? e(local($t['entrada'], $z, 'H:i')) : '—' ?></td><td><?= $t['salida'] ? e(local($t['salida'], $z, 'H:i')) : '—' ?></td><td><?= hm($t['descanso_min']) ?></td><td><?= hm($t['min']) ?></td><td><?= etiqueta_estado($t['estado']) ?><?= $t['corregida'] ? ' <span class="et gris">Corregida</span>' : '' ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
 <h2>Pedir una corrección</h2>
 <form method="post" class="ficha caja"><?= token() ?><input type="hidden" name="accion" value="pedir"><?= campo('fecha', 'Día por corregir', $hoy, 'type="date" required max="' . $hoy . '" min="' . sumar_dias($hoy, -60) . '"') ?><label>¿Qué hay que corregir?<textarea name="detalle" rows="3" required minlength="10" maxlength="500" placeholder="Olvidé checar mi salida, fue a las 18:05"></textarea></label><button>Enviar solicitud</button></form>
 <?php foreach ($ss as $s): ?><article class="caja"><p><?= etiqueta_estado($s['estado']) ?> <?= e(date('d/m/Y', strtotime($s['fecha']))) ?></p><p><?= nl2br(e($s['detalle'])) ?></p><?= $s['respuesta'] !== '' ? '<p class="nota">Respuesta: ' . e($s['respuesta']) . '</p>' : '' ?></article><?php endforeach; ?>
