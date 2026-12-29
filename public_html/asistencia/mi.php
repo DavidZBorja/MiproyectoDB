@@ -32,10 +32,10 @@ if (!$yo) {
         }
         $error = $r;
     }
-    pantalla_acceso($EMP['nombre'], $error, [
+    pantalla_acceso('Registra tu asistencia', $error, [
         ['numero', 'Tu número de empleado', 'inputmode="numeric" autocomplete="username" maxlength="9" pattern="[0-9]+"'],
         ['pin', 'Tu PIN de 6 dígitos', 'type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" pattern="[0-9]{6}"'],
-    ], 'Entrar', 'Aquí registras tu asistencia y consultas tus horas.', $codigo, '<label class="marcar"><input type="checkbox" name="recordar" value="1" checked> Este equipo es mío: no pedir el PIN cada vez</label>');
+    ], 'Entrar', 'Aquí registras tu asistencia y consultas tus horas.', $codigo, '<label class="marcar"><input type="checkbox" name="recordar" value="1" checked> Este equipo es mío: no pedir el PIN cada vez</label>', $EMP);
 }
 $z = $EMP['zona'];
 $hoy = local(time(), $z, 'Y-m-d');
@@ -53,17 +53,18 @@ if ($post) {
     } elseif ($accion === 'aceptar') {
         consulta('UPDATE empleados SET acepto = UTC_TIMESTAMP() WHERE id = ? AND acepto IS NULL', [$yo['id']]);
         bitacora((int) $EMP['id'], 'empleado ' . $yo['numero'], 'Aceptó el uso de foto y ubicación al checar');
-    } elseif ($accion === 'pedir') {
+    } elseif ($accion === 'pedir' || $accion === 'incidencia') {
+        $tipo = $accion === 'pedir' ? 'correccion' : texto($_POST, 'tipo', 20);
         $f = texto($_POST, 'fecha', 10);
         $det = texto($_POST, 'detalle', 500);
         $n = (int) consulta("SELECT COUNT(*) FROM solicitudes WHERE empleado_id = ? AND estado = 'pendiente'", [$yo['id']])->fetchColumn();
-        if (!fecha_valida($f) || $f > $hoy || $f < sumar_dias($hoy, -60) || mb_strlen($det) < 10) {
-            avisar('Elige una fecha de los últimos 60 días y explica qué hay que corregir.', 'mal');
+        if (!fecha_valida($f) || $f > ($accion === 'pedir' ? $hoy : sumar_dias($hoy, 30)) || $f < sumar_dias($hoy, -60) || mb_strlen($det) < 10 || ($accion === 'incidencia' && !isset(INCIDENCIAS[$tipo]))) {
+            avisar('Revisa la fecha y explica qué pasó, con al menos 10 letras.', 'mal');
         } elseif ($n >= 10) {
             avisar('Ya tienes 10 solicitudes pendientes. Espera a que las respondan.', 'mal');
         } else {
-            consulta('INSERT INTO solicitudes (empresa_id, empleado_id, fecha, detalle, creada) VALUES (?, ?, ?, ?, UTC_TIMESTAMP())', [$EMP['id'], $yo['id'], $f, $det]);
-            avisar('Solicitud enviada.');
+            consulta('INSERT INTO solicitudes (empresa_id, empleado_id, tipo, fecha, detalle, creada) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())', [$EMP['id'], $yo['id'], $tipo, $f, $det]);
+            avisar($accion === 'pedir' ? 'Solicitud enviada.' : 'Incidencia enviada. Aquí mismo verás la respuesta.');
         }
     }
     ir($aqui);
@@ -75,9 +76,32 @@ foreach (jornadas($EMP, [$yo], $mes . '-01', date('Y-m-t', strtotime($mes . '-01
 }
 $ss = consulta('SELECT * FROM solicitudes WHERE empleado_id = ? ORDER BY id DESC LIMIT 20', [$yo['id']])->fetchAll();
 $u = ultima_checada((int) $yo['id']);
-cabeza('Mi asistencia', 'app', $codigo); ?>
-<header class="barra"><p class="marca"><?= e($EMP['nombre']) ?></p><div class="yo"><?= e($yo['nombre']) ?><?= boton('salir', 'Salir') ?></div></header>
+// Turno de hoy, o el de anoche si sigue abierto
+$dia = null;
+foreach (jornadas($EMP, [$yo], sumar_dias($hoy, -1), $hoy) as $x) {
+    $f = end($x);
+    $dia = $f && ($f['fecha'] === $hoy || in_array($f['estado'], ['Trabajando', 'En comida'], true)) ? $f : null;
+}
+$hora = static fn (?int $m): string => $m === null ? '—' : local($m, $z, 'H:i');
+$pasos = [['Entrada', $hora($dia['entrada'] ?? null)]];
+foreach (array_merge($dia['descansos'] ?? [], ($dia['pausa'] ?? null) !== null ? [[$dia['pausa'], null]] : []) ?: [[null, null]] as [$a, $b]) {
+    array_push($pasos, ['Salida a comer', $hora($a)], ['Regreso de comer', $hora($b)]);
+}
+$pasos[] = ['Fin de jornada', $hora($dia['salida'] ?? null)];
+$lleva = null;
+if ($dia && $dia['entrada'] !== null && $dia['salida'] === null) {
+    $lleva = intdiv(($dia['pausa'] ?? time()) - $dia['entrada'] - array_sum(array_map(static fn (array $d): int => $d[1] - $d[0], $dia['descansos'])), 60);
+}
+$situacion = match ($dia['estado'] ?? '') {
+    'Trabajando' => 'Conectado desde las ' . $hora($dia['entrada']) . '. Llevas ' . hm($lleva) . ' horas trabajadas.',
+    'En comida' => 'En comida desde las ' . $hora($dia['pausa']) . '. Llevas ' . hm($lleva) . ' horas trabajadas.',
+    '' => 'Todavía no registras tu entrada de hoy.',
+    default => $dia['min'] === null ? 'Tu registro de hoy está incompleto.' : 'Terminaste a las ' . $hora($dia['salida']) . '. Trabajaste ' . hm($dia['min']) . ' horas.',
+};
+cabeza('Mi asistencia', 'app', $codigo, $EMP); ?>
+<header class="barra"><?= marca_html($EMP) ?><div class="yo"><?= e($yo['nombre']) ?><?= boton('salir', 'Salir') ?></div></header>
 <main class="panel angosto"><h1>Mi asistencia</h1><?php avisos(); ?>
+<section class="caja"><h2>Mi día · <?= e(date('d/m/Y', strtotime($dia['fecha'] ?? $hoy))) ?></h2><div class="pasos"><?php foreach ($pasos as [$n, $h]): ?><div<?= $h === '—' ? '' : ' class="hecho"' ?>><span><?= e($n) ?></span><b><?= e($h) ?></b></div><?php endforeach; ?></div><p><?= e($situacion) ?></p></section>
 <section class="caja" id="instalar" hidden><h2>Instala la app</h2><p id="instalar-texto">Ábrela directo desde tu pantalla de inicio, sin buscar el enlace.</p><button type="button" id="instalar-boton" hidden>Instalar</button></section>
 <?php if ($puede && !$yo['acepto']): ?><section class="caja"><h2>Antes de empezar</h2>
 <p>Al registrar tu asistencia, <b><?= e($EMP['razon_social'] ?: $EMP['nombre']) ?></b> guardará:</p>
@@ -93,16 +117,21 @@ cabeza('Mi asistencia', 'app', $codigo); ?>
 <div id="c-ayuda" class="aviso ambar" hidden></div>
 <label id="c-pin-caja" hidden>Tu PIN de 6 dígitos<input id="c-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
 <div class="acciones"><button type="button" class="grande" id="c-enviar" disabled>Tomar foto y registrar</button><button type="button" class="suave" id="c-reintentar" hidden>Reintentar permisos</button><button type="button" class="suave" id="c-cancelar">Cancelar</button></div></div>
-<div id="c-listo" hidden role="status"><p class="listo" id="c-listo-tipo"></p><p class="listo-hora" id="c-listo-hora"></p><p id="c-listo-nota"></p><a class="boton" href="<?= e($aqui) ?>">Aceptar</a></div>
+<div id="c-listo" hidden role="status"><p class="listo" id="c-listo-tipo"></p><p class="listo-hora" id="c-listo-hora"></p><p id="c-listo-nota"></p><a class="boton" href="<?= e($aqui) ?>">Aceptar</a> <a class="boton suave" href="<?= e($aqui) ?>&amp;avisar=1#incidencia">Notificar una incidencia</a></div>
 <p id="c-error" class="aviso mal" role="alert" hidden></p></section>
 <?php else: ?><p class="aviso ambar">Tu empresa pide que registres tu entrada y salida en el kiosco. Aquí puedes consultar tus horas.</p><?php endif; ?>
+<details class="caja" id="incidencia"<?= isset($_GET['avisar']) ? ' open' : '' ?>><summary class="boton suave">Notificar una incidencia</summary>
+<p>¿Llegaste tarde o tuviste un contratiempo? Explica qué pasó. Lo verán tu supervisor y los administradores.</p>
+<form method="post" class="ficha"><?= token() ?><input type="hidden" name="accion" value="incidencia"><?= lista('tipo', 'Qué pasó', INCIDENCIAS) . campo('fecha', 'Día', $hoy, 'type="date" required min="' . sumar_dias($hoy, -60) . '" max="' . sumar_dias($hoy, 30) . '"') ?><label>Motivo<textarea name="detalle" rows="3" required minlength="10" maxlength="500" placeholder="Hubo un accidente en Periférico y llegué 20 minutos tarde"></textarea></label><button>Enviar incidencia</button></form></details>
 <h2>Mis registros</h2>
 <form class="filtros"><input type="hidden" name="e" value="<?= e($codigo) ?>"><?= campo('mes', 'Mes', $mes, 'type="month"') ?><button>Ver</button></form>
 <?php if (!$ts): ?><p class="vacio">No hay registros en este mes.</p><?php else: ?>
 <p>Total: <b><?= hm(array_sum(array_column($ts, 'min'))) ?></b> horas, <?= hm(array_sum(array_column($ts, 'extra'))) ?> sobre tu jornada diaria.</p>
-<div class="tabla"><table><thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Comida</th><th>Horas</th><th>Estado</th></tr></thead><tbody><?php foreach ($ts as $t): ?><tr><td><?= e(date('d/m/Y', strtotime($t['fecha']))) ?></td><td><?= $t['entrada'] ? e(local($t['entrada'], $z, 'H:i')) : '—' ?></td><td><?= $t['salida'] ? e(local($t['salida'], $z, 'H:i')) : '—' ?></td><td><?= hm($t['descanso_min']) ?></td><td><?= hm($t['min']) ?></td><td><?= etiqueta_estado($t['estado']) ?><?= $t['corregida'] ? ' <span class="et gris">Corregida</span>' : '' ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
+<div class="tabla"><table><thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Comida</th><th>Horas</th><th>Estado</th></tr></thead><tbody><?php foreach ($ts as $t): ?><tr><td><?= e(date('d/m/Y', strtotime($t['fecha']))) ?></td><td><?= $t['entrada'] ? e(local($t['entrada'], $z, 'H:i')) : '—' ?></td><td><?= $t['salida'] ? e(local($t['salida'], $z, 'H:i')) : '—' ?></td><td class="junto"><?= e(comidas($t, $z)) ?></td><td><?= hm($t['min']) ?></td><td><?= etiqueta_estado($t['estado']) ?><?= $t['corregida'] ? ' <span class="et gris">Corregida</span>' : '' ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
 <h2>Pedir una corrección</h2>
 <form method="post" class="ficha caja"><?= token() ?><input type="hidden" name="accion" value="pedir"><?= campo('fecha', 'Día por corregir', $hoy, 'type="date" required max="' . $hoy . '" min="' . sumar_dias($hoy, -60) . '"') ?><label>¿Qué hay que corregir?<textarea name="detalle" rows="3" required minlength="10" maxlength="500" placeholder="Olvidé checar mi salida, fue a las 18:05"></textarea></label><button>Enviar solicitud</button></form>
-<?php foreach ($ss as $s): ?><article class="caja"><p><?= etiqueta_estado($s['estado']) ?> <?= e(date('d/m/Y', strtotime($s['fecha']))) ?></p><p><?= nl2br(e($s['detalle'])) ?></p><?= $s['respuesta'] !== '' ? '<p class="nota">Respuesta: ' . e($s['respuesta']) . '</p>' : '' ?></article><?php endforeach; ?>
+<?php if ($ss): ?><h2>Mis incidencias y solicitudes</h2><?php endif; ?>
+<?php foreach ($ss as $s): ?><article class="caja"><p><?= estado_solicitud($s) ?> <b><?= e(tipo_solicitud($s)) ?></b> · <?= e(date('d/m/Y', strtotime($s['fecha']))) ?></p><p><?= nl2br(e($s['detalle'])) ?></p><?= $s['respuesta'] !== '' ? '<p class="nota">Respuesta: ' . e($s['respuesta']) . '</p>' : '' ?></article><?php endforeach; ?>
 </main>
+<p class="firma">Sistema de BoranOS.py</p>
 <?php pie('empleado');

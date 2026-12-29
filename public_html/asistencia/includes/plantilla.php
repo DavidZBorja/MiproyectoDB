@@ -1,8 +1,9 @@
 <?php
 /** Piezas de las pantallas. */
 declare(strict_types=1);
+require_once __DIR__ . '/marca.php';
 
-function cabeza(string $titulo, string $clase = '', string $app = ''): void
+function cabeza(string $titulo, string $clase = '', string $app = '', ?array $marca = null): void
 {
     encabezados_html(); ?>
 <!DOCTYPE html>
@@ -12,13 +13,15 @@ function cabeza(string $titulo, string $clase = '', string $app = ''): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title><?= e($titulo) ?> · Asistencia</title>
-<link rel="icon" href="/assets/favicon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=4">
+<link rel="icon" href="<?= $marca && $marca['logo'] ? e(url_marca($marca, '192')) : '/assets/favicon.svg' ?>">
+<link rel="stylesheet" href="/assets/app.css?v=5">
+<?php if ($marca && $marca['color'] !== ''): ?><link rel="stylesheet" href="<?= e(url_marca($marca, 'css')) ?>">
+<?php endif; ?>
 <?php if ($app !== ''): ?>
 <link rel="manifest" href="/manifest.php?e=<?= e($app) ?>">
-<link rel="apple-touch-icon" href="/assets/icono-180.png">
+<link rel="apple-touch-icon" href="<?= $marca && $marca['logo'] ? e(url_marca($marca, '180')) : '/assets/icono-180.png' ?>">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Asistencia">
+<meta name="apple-mobile-web-app-title" content="<?= e($marca['nombre'] ?? 'Asistencia') ?>">
 <meta name="theme-color" content="#0f172a">
 <?php endif; ?>
 </head>
@@ -28,7 +31,7 @@ function cabeza(string $titulo, string $clase = '', string $app = ''): void
 
 function pie(string $script = 'app'): void
 {
-    echo '<script src="/assets/' . $script . '.js?v=3" defer></script></body></html>';
+    echo '<script src="/assets/' . $script . '.js?v=4" defer></script></body></html>';
 }
 
 function avisos(): void
@@ -73,20 +76,31 @@ function boton(string $accion, string $texto, array $datos = [], string $pregunt
 function etiqueta_estado(string $estado): string
 {
     $c = match ($estado) {
-        'Completa', 'Trabajando', 'aceptada' => 'verde',
+        'Completa', 'Trabajando', 'aceptada', 'justificada' => 'verde',
         'En comida', 'pendiente' => 'ambar',
-        'Falta salida', 'Falta entrada', 'Revisar comida', 'rechazada' => 'rojo',
+        'Falta salida', 'Falta entrada', 'Revisar comida', 'rechazada', 'no justificada' => 'rojo',
         default => 'gris',
     };
     return '<span class="et ' . $c . '">' . e(mb_strtoupper(mb_substr($estado, 0, 1)) . mb_substr($estado, 1)) . '</span>';
 }
 
-/** Pantalla con un solo formulario: acceso, instalación y activación del kiosco. */
-function pantalla_acceso(string $titulo, string $error, array $campos, string $boton, string $nota = '', string $app = '', string $extra = ''): never
+/** Las correcciones se aceptan o rechazan; las incidencias se justifican o no. */
+function estado_solicitud(array $s): string
 {
-    cabeza($titulo, 'acceso', $app); ?>
+    return etiqueta_estado($s['tipo'] === 'correccion' ? $s['estado'] : ['aceptada' => 'justificada', 'rechazada' => 'no justificada', 'pendiente' => 'pendiente'][$s['estado']]);
+}
+
+function tipo_solicitud(array $s): string
+{
+    return INCIDENCIAS[$s['tipo']] ?? 'Corrección de checada';
+}
+
+/** Pantalla con un solo formulario: acceso, instalación y activación del kiosco. */
+function pantalla_acceso(string $titulo, string $error, array $campos, string $boton, string $nota = '', string $app = '', string $extra = '', ?array $marca = null): never
+{
+    cabeza($titulo, 'acceso', $app, $marca); ?>
 <main class="tarjeta">
-  <p class="marca">Boran<span>OS</span>.py <small>Asistencia</small></p>
+  <?= marca_html($marca) ?>
   <h1><?= e($titulo) ?></h1>
   <?php avisos();
     if ($error !== '') {
@@ -100,6 +114,7 @@ function pantalla_acceso(string $titulo, string $error, array $campos, string $b
     <button class="ancho"><?= e($boton) ?></button>
   </form>
   <?php if ($nota !== ''): ?><p class="nota"><?= e($nota) ?></p><?php endif; ?>
+  <?php if ($marca): ?><p class="firma">Sistema de BoranOS.py</p><?php endif; ?>
 </main>
 <?php
     pie($app !== '' ? 'empleado' : 'app');

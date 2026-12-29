@@ -19,6 +19,14 @@ function migrar(): void
         bd()->exec("ALTER TABLE checadas MODIFY origen ENUM('kiosco','teletrabajo','correccion','personal') NOT NULL, ADD equipo_id INT UNSIGNED NULL AFTER kiosco_id, ADD foto TINYINT(1) NOT NULL DEFAULT 0 AFTER equipo_id,
             ADD lat DECIMAL(9,6) NULL AFTER foto, ADD lng DECIMAL(9,6) NULL AFTER lat, ADD precision_m INT UNSIGNED NULL AFTER lng, ADD falla VARCHAR(120) NOT NULL DEFAULT '' AFTER precision_m");
     }
+    // Versión 3: logo y color por empresa, kiosco opcional e incidencias
+    if (!$hay('empresas', 'logo')) {
+        bd()->exec("ALTER TABLE empresas ADD kiosco TINYINT(1) NOT NULL DEFAULT 0 AFTER personal, ADD color VARCHAR(7) NOT NULL DEFAULT '' AFTER fotos_dias, ADD logo INT UNSIGNED NOT NULL DEFAULT 0 AFTER color");
+        bd()->exec('UPDATE empresas SET kiosco = 1 WHERE personal = 0');
+    }
+    if (!$hay('solicitudes', 'tipo')) {
+        bd()->exec("ALTER TABLE solicitudes ADD tipo VARCHAR(20) NOT NULL DEFAULT 'correccion' AFTER empleado_id");
+    }
     // Las tablas nuevas se crean con el mismo esquema de una instalación limpia
     if (!$hay('equipos', 'id') && preg_match('/CREATE TABLE IF NOT EXISTS equipos .*?;/s', (string) file_get_contents(dirname(__DIR__) . '/schema.sql'), $m)) {
         bd()->exec($m[0]);

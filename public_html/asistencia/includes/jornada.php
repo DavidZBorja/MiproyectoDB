@@ -176,6 +176,16 @@ function jornadas(array $empresa, array $empleados, string $desde, string $hasta
     }
 }
 
+/** Horas de salida y regreso de comida de un turno: "14:02 a 15:01". */
+function comidas(array $t, string $zona): string
+{
+    $r = array_map(static fn (array $d): string => local($d[0], $zona, 'H:i') . ' a ' . local($d[1], $zona, 'H:i'), $t['descansos']);
+    if ($t['pausa'] !== null) {
+        $r[] = local($t['pausa'], $zona, 'H:i') . ' a …';
+    }
+    return $r ? implode(', ', $r) : '—';
+}
+
 function hm(?int $min): string
 {
     return $min === null ? '—' : sprintf('%d:%02d', intdiv($min, 60), $min % 60);

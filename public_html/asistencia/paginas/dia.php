@@ -42,6 +42,7 @@ foreach (jornadas($EMP, [$emp], $fecha, $fecha) as $x) {
 <p><b><?= e($emp['nombre']) ?></b> · No. <?= e($emp['numero']) ?> · <?= e($emp['puesto']) ?></p>
 <form class="filtros"><input type="hidden" name="p" value="dia"><input type="hidden" name="id" value="<?= $emp['id'] ?>"><?= campo('fecha', 'Fecha', $fecha, 'type="date"') ?><button>Ver</button><a class="boton suave" href="/?p=registros&amp;id=<?= $emp['id'] ?>">Ver sus registros</a></form>
 <?php foreach ($ts as $t): ?><p><?= etiqueta_estado($t['estado']) ?><?php if ($t['min'] !== null): ?> Trabajó <b><?= hm($t['min']) ?></b>, con <?= hm($t['descanso_min']) ?> de comida y <?= hm($t['extra']) ?> extra.<?php endif; ?></p><?php endforeach; ?>
+<?php foreach (incidencias($fecha, $fecha)[$emp['id']][$fecha] ?? [] as $s): ?><p class="caja"><?= estado_solicitud($s) ?> <b><?= e(tipo_solicitud($s)) ?>:</b> <?= e($s['detalle']) ?> <a href="/?p=solicitudes">Ver</a></p><?php endforeach; ?>
 <h2>Checadas de este día y del siguiente</h2>
 <?php if (!$cs): ?><p class="vacio">No hay checadas.</p><?php else: ?>
 <div class="tabla"><table><thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Origen</th><th>Detalle</th><th></th></tr></thead><tbody>

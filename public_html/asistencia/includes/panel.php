@@ -52,6 +52,26 @@ function anotar(string $accion, string $motivo = ''): void
     bitacora($EMP['id'] ?? null, $U['usuario'], $accion, $motivo);
 }
 
+/** Incidencias avisadas por los empleados: [empleado][fecha] => lista. */
+function incidencias(string $desde, string $hasta): array
+{
+    global $EMP;
+    $r = [];
+    foreach (consulta("SELECT * FROM solicitudes WHERE empresa_id = ? AND tipo <> 'correccion' AND fecha >= ? AND fecha <= ? ORDER BY id", [$EMP['id'], $desde, $hasta]) as $s) {
+        $r[$s['empleado_id']][$s['fecha']][] = $s;
+    }
+    return $r;
+}
+
+function chips_incidencias(array $lista): string
+{
+    $h = '';
+    foreach ($lista as $s) {
+        $h .= ' <a class="et ' . ['pendiente' => 'ambar', 'aceptada' => 'verde', 'rechazada' => 'rojo'][$s['estado']] . '" href="/?p=solicitudes" title="' . e($s['detalle']) . '">' . e(tipo_solicitud($s)) . '</a>';
+    }
+    return $h;
+}
+
 /** Rango de fechas pedido, con un máximo de días. */
 function rango(int $max = 93): array
 {

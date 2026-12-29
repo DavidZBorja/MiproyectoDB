@@ -27,7 +27,7 @@ $ver = $_SESSION['codigo_kiosco'] ?? null;
 unset($_SESSION['codigo_kiosco']);
 $ks = consulta('SELECT * FROM kioscos WHERE empresa_id = ? ORDER BY activo DESC, nombre', [$EMP['id']])->fetchAll();
 ?>
-<p class="nota">Un kiosco es la tableta, celular o computadora donde checan los empleados. Solo funcionan los dispositivos que tú actives.</p>
+<p class="nota">Un kiosco es un equipo compartido, por ejemplo una tableta en la entrada, para quien no usa su propio celular o computadora. Solo funcionan los dispositivos que tú actives.</p>
 <?php if ($ver): ?><section class="caja"><h2>Activar <?= e($ver[0]) ?></h2><p>En el dispositivo donde van a checar, abre <b><?= e($_SERVER['HTTP_HOST']) ?>/kiosco.php</b> y escribe este código. Vence en 30 minutos y sirve una sola vez.</p><p class="codigo"><?= e(substr($ver[1], 0, 4) . ' ' . substr($ver[1], 4)) ?></p></section><?php endif; ?>
 <form method="post" class="ficha caja"><?= token() ?><input type="hidden" name="accion" value="crear"><?= campo('nombre', 'Nombre del kiosco', '', 'required maxlength="80" placeholder="Recepción"') ?><button>Crear kiosco</button></form>
 <?php if ($ks): ?><div class="tabla"><table><thead><tr><th>Kiosco</th><th>Estado</th><th>Último uso</th><th>Acciones</th></tr></thead><tbody><?php foreach ($ks as $k): ?><tr><td><?= e($k['nombre']) ?></td><td><?= $k['token_hash'] ? '<span class="et verde">Activo</span>' : ($k['activo'] ? '<span class="et ambar">Falta activar</span>' : '<span class="et gris">Desactivado</span>') ?></td><td><?= $k['ultimo_uso'] ? e(local($k['ultimo_uso'], $EMP['zona'])) : '—' ?></td>

@@ -16,7 +16,7 @@ if (!$k) {
             $error = 'La página caducó. Intenta de nuevo.';
         } elseif (bloqueado('activar:' . ip(), 10)) {
             $error = 'Demasiados intentos. Espera 15 minutos.';
-        } elseif (!($fila = consulta('SELECT id, empresa_id, nombre FROM kioscos WHERE codigo_hash = ? AND codigo_vence > UTC_TIMESTAMP() AND activo = 1', [hash('sha256', $codigo)])->fetch())) {
+        } elseif (!($fila = consulta('SELECT k.id, k.empresa_id, k.nombre FROM kioscos k JOIN empresas e ON e.id = k.empresa_id WHERE k.codigo_hash = ? AND k.codigo_vence > UTC_TIMESTAMP() AND k.activo = 1 AND e.kiosco = 1', [hash('sha256', $codigo)])->fetch())) {
             anotar_intento('activar:' . ip());
             $error = 'El código no es válido o ya venció.';
         }
@@ -32,13 +32,13 @@ if (!$k) {
             $error = 'El código ya se usó.';
         }
     }
-    pantalla_acceso('Activar kiosco', $error, [['codigo', 'Código de activación', 'autocomplete="off" autocapitalize="characters" maxlength="12"']], 'Activar este dispositivo', 'El administrador obtiene el código en el panel, en la sección Kioscos.');
+    pantalla_acceso('Activar kiosco', $error, [['codigo', 'Código de activación', 'autocomplete="off" autocapitalize="characters" maxlength="12"']], 'Activar este dispositivo', 'El administrador obtiene el código en el panel, en la sección Kioscos. Si eres empleado, usa el enlace que te dio tu empresa.');
 }
 // Renueva la cookie para que el dispositivo no se desactive solo
 setcookie('kiosco', $_COOKIE['kiosco'], ['expires' => time() + 390 * 86400, 'path' => '/', 'secure' => !conexion_local(), 'httponly' => true, 'samesite' => 'Strict']);
 cabeza('Kiosco', 'kiosco'); ?>
 <main id="kiosco" data-zona="<?= e($k['zona']) ?>" data-ahora="<?= time() ?>">
-  <header><p class="marca"><?= e($k['empresa']) ?></p><p class="reloj" id="reloj" aria-hidden="true"></p><p id="fecha"></p></header>
+  <header><?= marca_html(['nombre' => $k['empresa']] + $k) ?><p class="reloj" id="reloj" aria-hidden="true"></p><p id="fecha"></p></header>
   <section id="paso-datos">
     <h1 id="pregunta">Escribe tu número</h1>
     <output id="pantalla" aria-live="polite"></output>

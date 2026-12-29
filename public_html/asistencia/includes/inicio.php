@@ -21,6 +21,7 @@ const ORIGENES = ['kiosco' => 'Kiosco', 'teletrabajo' => 'Teletrabajo', 'persona
 const TIPOS = ['entrada' => 'Entrada', 'descanso_inicio' => 'Salida a comer', 'descanso_fin' => 'Regreso de comer', 'salida' => 'Salida'];
 // En los botones, para no confundir la salida del día con la de comida
 const BOTONES = ['salida' => 'Salida, fin de jornada'] + TIPOS;
+const INCIDENCIAS = ['retardo' => 'Llegué tarde', 'aviso_retardo' => 'Voy a llegar tarde', 'comida' => 'Me retrasé al regresar de comer', 'salida' => 'Salida antes de tiempo', 'falta' => 'No pude o no podré asistir', 'equipo' => 'Falla de mi equipo o de internet', 'otro' => 'Otro motivo'];
 const MODALIDADES = ['presencial' => 'Presencial', 'teletrabajo' => 'Teletrabajo', 'mixta' => 'Mixta'];
 const ROLES = ['general' => 'Administrador general', 'admin' => 'Administrador', 'supervisor' => 'Supervisor'];
 

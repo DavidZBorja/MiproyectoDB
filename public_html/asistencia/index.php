@@ -3,9 +3,9 @@
 declare(strict_types=1);
 require __DIR__ . '/includes/panel.php';
 
-$menu = ['hoy' => 'Hoy', 'registros' => 'Registros', 'fotos' => 'Fotos', 'solicitudes' => 'Solicitudes'];
+$menu = ['hoy' => 'Hoy', 'registros' => 'Registros', 'fotos' => 'Fotos', 'solicitudes' => 'Incidencias'];
 if ($ADMIN) {
-    $menu += ['empleados' => 'Empleados', 'kioscos' => 'Kioscos', 'usuarios' => 'Usuarios', 'empresa' => 'Empresa', 'bitacora' => 'Bitácora'];
+    $menu += ['empleados' => 'Empleados'] + ($EMP && $EMP['kiosco'] ? ['kioscos' => 'Kioscos'] : []) + ['usuarios' => 'Usuarios', 'empresa' => 'Empresa', 'bitacora' => 'Bitácora'];
 }
 $menu = $EMP ? $menu : [];
 if ($U['rol'] === 'general') {
@@ -36,12 +36,13 @@ ob_start();
 require __DIR__ . '/paginas/' . $p . '.php';
 $contenido = ob_get_clean();
 $pendientes = $EMP ? (int) consulta("SELECT COUNT(*) FROM solicitudes s JOIN empleados e ON e.id = s.empleado_id WHERE s.empresa_id = ? AND s.estado = 'pendiente'" . ($ADMIN ? '' : ' AND e.area = ?'), $ADMIN ? [$EMP['id']] : [$EMP['id'], $U['area']])->fetchColumn() : 0;
-cabeza($titulo); ?>
+cabeza($titulo, '', '', $EMP); ?>
 <header class="barra">
-  <p class="marca">Boran<span>OS</span>.py <small><?= e($EMP['nombre'] ?? 'Asistencia') ?></small></p>
+  <?= marca_html($EMP) ?>
   <nav aria-label="Secciones"><?php foreach ($menu as $k => $t): ?><a href="/?p=<?= $k ?>"<?= $k === $p ? ' aria-current="page"' : '' ?>><?= e($t) ?><?= $k === 'solicitudes' && $pendientes ? ' <b class="num">' . $pendientes . '</b>' : '' ?></a><?php endforeach; ?></nav>
   <div class="yo"><a href="/?p=cuenta"><?= e($U['nombre'] ?: $U['usuario']) ?></a>
   <form method="post" action="/logout.php" class="enlinea"><?= token() ?><button class="suave">Salir</button></form></div>
 </header>
 <main class="panel"><h1><?= e($titulo) ?></h1><?php avisos(); ?><?= $contenido ?></main>
+<p class="firma">Sistema de BoranOS.py</p>
 <?php pie();

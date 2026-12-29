@@ -10,6 +10,7 @@ foreach ($todos as $x) {
 }
 $q = http_build_query(['desde' => $desde, 'hasta' => $hasta, 'id' => $id]);
 $filas = [];
+$incidencias = incidencias($desde, $hasta);
 $resumen = [];
 $malos = ['Falta salida', 'Falta entrada', 'Revisar comida'];
 foreach (jornadas($EMP, $lista, $desde, $hasta) as $emp => $ts) {
@@ -38,5 +39,5 @@ usort($filas, static fn (array $a, array $b): int => [$b[1]['fecha'], $a[0]['num
 <div class="tabla"><table><thead><tr><th>Fecha</th><th>Empleado</th><th>Entrada</th><th>Salida</th><th>Comida</th><th>Horas</th><th>Extra</th><th>Estado</th><th></th></tr></thead><tbody>
 <?php foreach (array_slice($filas, 0, 500) as [$emp, $t]): ?>
 <tr><td><?= e(date('d/m/Y', strtotime($t['fecha']))) ?></td><td><?= e($emp['nombre']) ?></td><td><?= $t['entrada'] ? e(local($t['entrada'], $EMP['zona'], 'H:i')) : '—' ?></td><td><?= $t['salida'] ? e(local($t['salida'], $EMP['zona'], 'H:i')) : '—' ?></td>
-<td><?= hm($t['descanso_min']) ?></td><td><?= hm($t['min']) ?></td><td><?= hm($t['extra']) ?></td><td><?= etiqueta_estado($t['estado']) ?><?= $t['corregida'] ? ' <span class="et gris">Corregida</span>' : '' ?></td><td><a href="/?p=dia&amp;id=<?= $emp['id'] ?>&amp;fecha=<?= e($t['fecha']) ?>">Revisar</a></td></tr>
+<td class="junto"><?= e(comidas($t, $EMP['zona'])) ?></td><td><?= hm($t['min']) ?></td><td><?= hm($t['extra']) ?></td><td><?= etiqueta_estado($t['estado']) ?><?= $t['corregida'] ? ' <span class="et gris">Corregida</span>' : '' ?><?= chips_incidencias($incidencias[$emp['id']][$t['fecha']] ?? []) ?></td><td><a href="/?p=dia&amp;id=<?= $emp['id'] ?>&amp;fecha=<?= e($t['fecha']) ?>">Revisar</a></td></tr>
 <?php endforeach; ?></tbody></table></div><?php endif; ?>

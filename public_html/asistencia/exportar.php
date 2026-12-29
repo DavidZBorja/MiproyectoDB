@@ -26,6 +26,8 @@ if (($_GET['tipo'] ?? '') === 'respaldo') {
         'Checadas' => $hoja(['Folio', 'Número', 'Nombre', 'Tipo', 'Momento', 'Origen', 'Motivo', 'Registró', 'IP', 'Anulada', 'Anuló', 'Motivo de anulación', 'Latitud', 'Longitud', 'Precisión (m)', 'Con foto', 'Falla (usó PIN)'],
             'SELECT c.*, e.numero, e.nombre, u.usuario, a.usuario AS anulo FROM checadas c JOIN empleados e ON e.id = c.empleado_id LEFT JOIN usuarios u ON u.id = c.usuario_id LEFT JOIN usuarios a ON a.id = c.anulada_por WHERE c.empresa_id = ? ORDER BY c.id',
             static fn (array $r): array => [(int) $r['id'], (int) $r['numero'], $r['nombre'], TIPOS[$r['tipo']], local($r['momento'], $z, 'Y-m-d H:i:s'), ORIGENES[$r['origen']], $r['motivo'], $r['usuario'] ?? '', $r['ip'], $r['anulada'] ? local($r['anulada'], $z, 'Y-m-d H:i:s') : '', $r['anulo'] ?? '', $r['anulada_motivo'], $r['lat'] ?? '', $r['lng'] ?? '', $r['precision_m'] === null ? '' : (int) $r['precision_m'], $r['foto'] ? 'Sí' : 'No', $r['falla']]),
+        'Incidencias' => $hoja(['Fecha', 'Número', 'Nombre', 'Tipo', 'Detalle', 'Estado', 'Respuesta', 'Enviada'], 'SELECT s.*, e.numero, e.nombre FROM solicitudes s JOIN empleados e ON e.id = s.empleado_id WHERE s.empresa_id = ? ORDER BY s.id',
+            static fn (array $r): array => [$r['fecha'], (int) $r['numero'], $r['nombre'], tipo_solicitud($r), $r['detalle'], strip_tags(estado_solicitud($r)), $r['respuesta'], local($r['creada'], $z)]),
         'Bitácora' => $hoja(['Fecha', 'Usuario', 'Acción', 'Motivo', 'IP'], 'SELECT * FROM bitacora WHERE empresa_id = ? ORDER BY id',
             static fn (array $r): array => [local($r['momento'], $z, 'Y-m-d H:i:s'), $r['usuario'], $r['accion'], $r['motivo'], $r['ip']]),
     ]);
@@ -69,4 +71,12 @@ $detalle = (static function () use ($EMP, $ADMIN, $z, $lista, $desde, $hasta, &$
 // El resumen se llena mientras se escribe el detalle
 enviar_xlsx("asistencia-{$EMP['codigo']}-$desde-a-$hasta.xlsx", ['Detalle' => $detalle, 'Resumen' => (static function () use (&$resumen): Generator {
     yield from $resumen;
+})(), 'Incidencias' => (static function () use ($lista, $desde, $hasta): Generator {
+    yield ['Fecha', 'Número', 'Nombre', 'Incidencia', 'Detalle', 'Estado', 'Respuesta'];
+    $in = incidencias($desde, $hasta);
+    foreach ($lista as $x) {
+        foreach (array_merge(...array_values($in[$x['id']] ?? [])) as $s) {
+            yield [$s['fecha'], (int) $x['numero'], $x['nombre'], tipo_solicitud($s), $s['detalle'], strip_tags(estado_solicitud($s)), $s['respuesta']];
+        }
+    }
 })()]);

@@ -12,8 +12,13 @@ CREATE TABLE IF NOT EXISTS empresas (
   activa TINYINT(1) NOT NULL DEFAULT 1,
   -- 1: todos pueden checar desde su propio equipo; 0: solo teletrabajo y modalidad mixta
   personal TINYINT(1) NOT NULL DEFAULT 1,
+  -- 1: además hay equipos compartidos (kioscos)
+  kiosco TINYINT(1) NOT NULL DEFAULT 0,
   -- Días que se conservan las fotos
   fotos_dias SMALLINT UNSIGNED NOT NULL DEFAULT 30,
+  color VARCHAR(7) NOT NULL DEFAULT '',
+  -- Versión del logo; 0 si no tiene
+  logo INT UNSIGNED NOT NULL DEFAULT 0,
   creada DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -114,6 +119,7 @@ CREATE TABLE IF NOT EXISTS solicitudes (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   empresa_id INT UNSIGNED NOT NULL,
   empleado_id INT UNSIGNED NOT NULL,
+  tipo VARCHAR(20) NOT NULL DEFAULT 'correccion',
   fecha DATE NOT NULL,
   detalle VARCHAR(500) NOT NULL,
   estado ENUM('pendiente','aceptada','rechazada') NOT NULL DEFAULT 'pendiente',
