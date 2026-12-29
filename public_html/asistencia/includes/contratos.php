@@ -2,8 +2,9 @@
 /** Vigencia de los contratos de cada empresa. Los importes solo los ve el administrador general. */
 declare(strict_types=1);
 
-const PLANES = ['anual' => 'Anual', 'mensual' => 'Mensual'];
-const PRECIO_BASE = 10000;
+const PLANES = ['anual' => 'Licencia anual', 'mensual' => 'Soporte mensual'];
+// Sin IVA. Una empresa puede tener uno de los planes o los dos.
+const PRECIOS = ['anual' => 15000, 'mensual' => 1200];
 const IVA = 0.16;
 // Con cuántos días de anticipación se avisa
 const AVISO_DIAS = ['anual' => 30, 'mensual' => 7];
@@ -25,10 +26,10 @@ function fin_periodo(string $inicio, string $plan): string
     return $d > $dias ? sprintf('%04d-%02d-%02d', $a, $m, $dias) : sumar_dias(sprintf('%04d-%02d-%02d', $a, $m, $d), -1);
 }
 
-/** Contrato que vence más tarde de una empresa, o null. */
-function contrato_de(int $empresa): ?array
+/** Contrato de ese plan que vence más tarde, o null si no tiene o ya no lo renueva. */
+function contrato_de(int $empresa, string $plan): ?array
 {
-    return consulta('SELECT * FROM contratos WHERE empresa_id = ? ORDER BY fin DESC LIMIT 1', [$empresa])->fetch() ?: null;
+    return consulta('SELECT * FROM contratos WHERE empresa_id = ? AND plan = ? AND cerrado = 0 ORDER BY fin DESC LIMIT 1', [$empresa, $plan])->fetch() ?: null;
 }
 
 /** @return array{0: string, 1: int} Estado y días que faltan (negativo si ya venció). */
@@ -41,14 +42,16 @@ function situacion_contrato(?array $c): array
     return [$dias < 0 ? 'Vencido' : ($dias <= AVISO_DIAS[$c['plan']] ? 'Por vencer' : 'Vigente'), $dias];
 }
 
-/** Todas las empresas con su contrato más reciente; primero lo que urge. */
+/** Un renglón por empresa y plan contratado; primero lo que urge. */
 function empresas_con_contrato(): array
 {
     $r = [];
     foreach (consulta('SELECT * FROM empresas ORDER BY nombre')->fetchAll() as $e) {
-        $e['contrato'] = contrato_de((int) $e['id']);
-        [$e['situacion'], $e['dias']] = situacion_contrato($e['contrato']);
-        $r[] = $e;
+        $cs = array_filter(array_map(static fn (string $p): ?array => contrato_de((int) $e['id'], $p), array_keys(PLANES)));
+        foreach ($cs ?: [null] as $c) {
+            [$s, $dias] = situacion_contrato($c);
+            $r[] = ['contrato' => $c, 'situacion' => $s, 'dias' => $dias] + $e;
+        }
     }
     $orden = ['Vencido' => 0, 'Por vencer' => 1, 'Sin contrato' => 2, 'Vigente' => 3];
     usort($r, static fn (array $a, array $b): int => [$b['activa'], $orden[$a['situacion']], $a['dias']] <=> [$a['activa'], $orden[$b['situacion']], $b['dias']]);
@@ -84,12 +87,17 @@ function plazo(int $dias): string
 /** Aviso de vigencia para el administrador de la empresa. No muestra importes. */
 function aviso_vigencia(array $empresa, bool $siempre = false): string
 {
-    $c = contrato_de((int) $empresa['id']);
-    [$s, $dias] = situacion_contrato($c);
-    if (!$c || (!$siempre && $s === 'Vigente')) {
-        return '';
+    $h = '';
+    foreach (PLANES as $plan => $nombre) {
+        $c = contrato_de((int) $empresa['id'], $plan);
+        [$s, $dias] = situacion_contrato($c);
+        if (!$c || (!$siempre && $s === 'Vigente')) {
+            continue;
+        }
+        $nombre = mb_strtolower($nombre);
+        $t = "Tu $nombre" . ($dias < 0 ? ' venció el ' : ' está vigente hasta el ') . fecha_mx($c['fin']) . ' (' . plazo($dias) . ').';
+        $wa = 'https://wa.me/' . WHATSAPP_VENTAS . '?text=' . rawurlencode("Hola, quiero renovar: $nombre del control de asistencia de {$empresa['nombre']}. Vence el " . fecha_mx($c['fin']) . '.');
+        $h .= '<p class="aviso ' . ['Vencido' => 'mal', 'Por vencer' => 'ambar', 'Vigente' => ''][$s] . '">' . e($t) . ($s === 'Vigente' ? '' : ' <a target="_blank" rel="noopener noreferrer" href="' . e($wa) . '">Pedir la renovación por WhatsApp</a>') . '</p>';
     }
-    $t = 'Tu contrato ' . mb_strtolower(PLANES[$c['plan']]) . ($dias < 0 ? ' venció el ' : ' está vigente hasta el ') . fecha_mx($c['fin']) . ' (' . plazo($dias) . ').';
-    $wa = 'https://wa.me/' . WHATSAPP_VENTAS . '?text=' . rawurlencode("Hola, quiero renovar el control de asistencia de {$empresa['nombre']}. Mi contrato vence el " . fecha_mx($c['fin']) . '.');
-    return '<p class="aviso ' . ['Vencido' => 'mal', 'Por vencer' => 'ambar', 'Vigente' => ''][$s] . '">' . e($t) . ($s === 'Vigente' ? '' : ' <a target="_blank" rel="noopener noreferrer" href="' . e($wa) . '">Pedir la renovación por WhatsApp</a>') . '</p>';
+    return $h;
 }

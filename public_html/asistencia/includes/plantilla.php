@@ -31,7 +31,7 @@ function cabeza(string $titulo, string $clase = '', string $app = '', ?array $ma
 
 function pie(string $script = 'app'): void
 {
-    echo '<script src="/assets/' . $script . '.js?v=5" defer></script></body></html>';
+    echo '<script src="/assets/' . $script . '.js?v=6" defer></script></body></html>';
 }
 
 function avisos(): void

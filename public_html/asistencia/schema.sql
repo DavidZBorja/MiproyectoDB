@@ -147,6 +147,8 @@ CREATE TABLE IF NOT EXISTS contratos (
   iva DECIMAL(10,2) NOT NULL,
   usuario_id INT UNSIGNED NOT NULL,
   creado DATETIME NOT NULL,
+  -- 1: el cliente ya no lo renueva, queda en el historial y no avisa
+  cerrado TINYINT NOT NULL DEFAULT 0,
   KEY empresa (empresa_id, fin),
   FOREIGN KEY (empresa_id) REFERENCES empresas (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

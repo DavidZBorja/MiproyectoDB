@@ -42,4 +42,8 @@ function migrar(): void
             bd()->exec($m[0]);
         }
     }
+    // Versión 5: la licencia anual y el soporte mensual se renuevan por separado
+    if (!$hay('contratos', 'cerrado')) {
+        bd()->exec('ALTER TABLE contratos ADD cerrado TINYINT NOT NULL DEFAULT 0 AFTER creado');
+    }
 }

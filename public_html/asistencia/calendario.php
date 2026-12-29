@@ -15,8 +15,8 @@ foreach (empresas_con_contrato() as $x) {
     }
     array_push($l, 'BEGIN:VEVENT', 'UID:contrato-' . $c['id'] . '@asistencia.boranos-py.com', 'DTSTAMP:' . gmdate('Ymd\THis\Z'),
         'DTSTART;VALUE=DATE:' . str_replace('-', '', $c['fin']), 'DTEND;VALUE=DATE:' . str_replace('-', '', sumar_dias($c['fin'], 1)),
-        'SUMMARY:' . $t('Vence contrato: ' . $x['nombre']),
-        'DESCRIPTION:' . $t('Plan ' . mb_strtolower(PLANES[$c['plan']]) . '. Renovación: ' . dinero($c['subtotal']) . ' + IVA ' . dinero($c['iva']) . ' = ' . dinero($c['subtotal'] + $c['iva']) . ($x['contacto'] !== '' ? "\nContacto: {$x['contacto']} {$x['contacto_tel']}" : '')), 'TRANSP:TRANSPARENT');
+        'SUMMARY:' . $t('Vence ' . mb_strtolower(PLANES[$c['plan']]) . ': ' . $x['nombre']),
+        'DESCRIPTION:' . $t(PLANES[$c['plan']] . '. Renovación: ' . dinero($c['subtotal']) . ' + IVA ' . dinero($c['iva']) . ' = ' . dinero($c['subtotal'] + $c['iva']) . ($x['contacto'] !== '' ? "\nContacto: {$x['contacto']} {$x['contacto_tel']}" : '')), 'TRANSP:TRANSPARENT');
     // A las 9:00 de la mañana, con los días de anticipación del plan, y un día antes
     foreach ([AVISO_DIAS[$c['plan']], 1] as $d) {
         array_push($l, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' . $t('Por vencer: ' . $x['nombre']), 'TRIGGER:-P' . ($d - 1) . 'DT15H', 'END:VALARM');
