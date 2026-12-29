@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS empleados (
   baja DATETIME NULL,
   -- Cuándo aceptó el uso de foto y ubicación
   acepto DATETIME NULL,
+  correo VARCHAR(190) NOT NULL DEFAULT '',
   creado DATETIME NOT NULL,
   UNIQUE KEY numero (empresa_id, numero),
   FOREIGN KEY (empresa_id) REFERENCES empresas (id)

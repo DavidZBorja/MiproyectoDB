@@ -13,7 +13,7 @@ function cabeza(string $titulo, string $clase = '', string $app = ''): void
 <meta name="robots" content="noindex">
 <title><?= e($titulo) ?> · Asistencia</title>
 <link rel="icon" href="/assets/favicon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=2">
+<link rel="stylesheet" href="/assets/app.css?v=3">
 <?php if ($app !== ''): ?>
 <link rel="manifest" href="/manifest.php?e=<?= e($app) ?>">
 <link rel="apple-touch-icon" href="/assets/icono-180.png">
@@ -28,7 +28,7 @@ function cabeza(string $titulo, string $clase = '', string $app = ''): void
 
 function pie(string $script = 'app'): void
 {
-    echo '<script src="/assets/' . $script . '.js?v=2" defer></script></body></html>';
+    echo '<script src="/assets/' . $script . '.js?v=3" defer></script></body></html>';
 }
 
 function avisos(): void

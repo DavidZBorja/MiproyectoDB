@@ -2,19 +2,20 @@
 $activos = static fn (): int => (int) consulta('SELECT COUNT(*) FROM empleados WHERE empresa_id = ? AND activo = 1', [$EMP['id']])->fetchColumn();
 $leer = static function (array $d): array|string {
     $x = ['numero' => (int) texto($d, 'numero', 9), 'nombre' => texto($d, 'nombre', 160), 'curp' => mb_strtoupper(texto($d, 'curp', 18)), 'puesto' => texto($d, 'puesto', 100), 'area' => texto($d, 'area', 80),
-        'modalidad' => mb_strtolower(texto($d, 'modalidad', 15)) ?: 'presencial', 'jornada_min' => (int) round(60 * (float) str_replace(',', '.', texto($d, 'jornada', 5) ?: '8'))];
+        'modalidad' => mb_strtolower(texto($d, 'modalidad', 15)) ?: 'presencial', 'jornada_min' => (int) round(60 * (float) str_replace(',', '.', texto($d, 'jornada', 5) ?: '8')), 'correo' => mb_strtolower(texto($d, 'correo', 190))];
     return match (true) {
         $x['numero'] < 1 => 'el número debe ser mayor que cero',
         mb_strlen($x['nombre']) < 3 => 'falta el nombre',
         $x['curp'] !== '' && !preg_match('/^[A-Z]{4}\d{6}[HMX][A-Z]{5}[A-Z0-9]\d$/', $x['curp']) => 'la CURP no es válida',
         !isset(MODALIDADES[$x['modalidad']]) => 'la modalidad debe ser presencial, teletrabajo o mixta',
         $x['jornada_min'] < 60 || $x['jornada_min'] > 720 => 'la jornada debe ser de 1 a 12 horas',
+        $x['correo'] !== '' && !filter_var($x['correo'], FILTER_VALIDATE_EMAIL) => 'el correo no es válido',
         default => $x,
     };
 };
 $insertar = static function (array $x) use ($EMP): void {
     $pin = nuevo_pin();
-    consulta('INSERT INTO empleados (empresa_id, numero, nombre, curp, puesto, area, modalidad, jornada_min, pin_hash, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())', [$EMP['id'], ...array_values($x), password_hash($pin, PASSWORD_BCRYPT, ['cost' => 10])]);
+    consulta('INSERT INTO empleados (empresa_id, numero, nombre, curp, puesto, area, modalidad, jornada_min, correo, pin_hash, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())', [$EMP['id'], ...array_values($x), password_hash($pin, PASSWORD_BCRYPT, ['cost' => 10])]);
     $_SESSION['pines'][] = [$x['numero'], $x['nombre'], $pin];
 };
 $existe = static fn (int $numero, int $menos = 0): bool => (bool) consulta('SELECT 1 FROM empleados WHERE empresa_id = ? AND numero = ? AND id <> ?', [$EMP['id'], $numero, $menos])->fetchColumn();
@@ -33,7 +34,7 @@ if ($accion !== '') {
         } elseif ($id) {
             $a = empleado($id);
             $cambios = array_keys(array_diff_assoc(array_map('strval', $x), array_map('strval', array_intersect_key($a, $x))));
-            consulta('UPDATE empleados SET numero = ?, nombre = ?, curp = ?, puesto = ?, area = ?, modalidad = ?, jornada_min = ? WHERE id = ?', [...array_values($x), $id]);
+            consulta('UPDATE empleados SET numero = ?, nombre = ?, curp = ?, puesto = ?, area = ?, modalidad = ?, jornada_min = ?, correo = ? WHERE id = ?', [...array_values($x), $id]);
             if ($cambios) {
                 anotar('Editó a ' . $x['nombre'] . ': ' . implode(', ', $cambios));
             }
@@ -69,11 +70,11 @@ if ($accion !== '') {
         $buenos = $errores = $vistos = [];
         foreach ($lineas as $i => $l) {
             $sep = str_contains($l, "\t") ? "\t" : (str_contains($l, ';') ? ';' : ',');
-            $c = array_pad(str_getcsv($l, $sep, '"', ''), 7, '');
+            $c = array_pad(str_getcsv($l, $sep, '"', ''), 8, '');
             if ($i === 0 && !is_numeric(trim((string) $c[0]))) {
                 continue; // encabezado
             }
-            $x = $leer(array_combine(['numero', 'nombre', 'curp', 'puesto', 'area', 'modalidad', 'jornada'], array_slice($c, 0, 7)));
+            $x = $leer(array_combine(['numero', 'nombre', 'curp', 'puesto', 'area', 'modalidad', 'jornada', 'correo'], array_slice($c, 0, 8)));
             $x = is_array($x) && (isset($vistos[$x['numero']]) || $existe($x['numero'])) ? 'el número ' . $x['numero'] . ' está repetido' : $x;
             if (is_string($x)) {
                 $errores[] = 'Línea ' . ($i + 1) . ': ' . $x;
@@ -102,20 +103,30 @@ if ($accion !== '') {
 $pines = $_SESSION['pines'] ?? [];
 unset($_SESSION['pines']);
 $todos = empleados(false);
-$a = $editar ? empleado($editar) : ['id' => 0, 'numero' => $todos ? max(array_column($todos, 'numero')) + 1 : 1, 'nombre' => '', 'curp' => '', 'puesto' => '', 'area' => '', 'modalidad' => 'presencial', 'jornada_min' => 480];
+$a = $editar ? empleado($editar) : ['id' => 0, 'numero' => $todos ? max(array_column($todos, 'numero')) + 1 : 1, 'nombre' => '', 'curp' => '', 'puesto' => '', 'area' => '', 'modalidad' => 'presencial', 'jornada_min' => 480, 'correo' => ''];
+$enlace = (conexion_local() ? 'http://' : 'https://') . $_SERVER['HTTP_HOST'] . '/mi.php?e=' . $EMP['codigo'];
+/** Abre el programa de correo de quien administra, con el mensaje escrito. Nunca incluye el PIN. */
+$invitar = static function (string $para, array $ocultos = [], string $nombre = '', string|int $numero = '') use ($EMP, $enlace): string {
+    $dir = static fn (string $c): string => str_replace('%40', '@', rawurlencode($c));
+    $cuerpo = ($nombre !== '' ? "Hola, $nombre:" : 'Hola:') . "\r\n\r\nYa puedes registrar tu asistencia de {$EMP['nombre']} desde tu celular o computadora.\r\n\r\n1. Abre este enlace: $enlace\r\n2. Entra con tu número de empleado" . ($numero !== '' ? " ($numero)" : '') . " y tu PIN de 6 dígitos. El PIN se te entrega por separado.\r\n3. Permite el uso de la cámara y de tu ubicación.\r\n\r\nPara instalarla: en Android o PC toca \"Instalar\"; en iPhone abre el enlace en Safari, toca Compartir y elige \"Agregar a inicio\".";
+    return 'mailto:' . $dir($para) . '?' . ($ocultos ? 'bcc=' . implode(',', array_map($dir, $ocultos)) . '&' : '') . 'subject=' . rawurlencode('Registra tu asistencia en ' . $EMP['nombre']) . '&body=' . rawurlencode($cuerpo);
+};
+$correos = array_values(array_unique(array_filter(array_map(static fn (array $x): string => $x['activo'] ? $x['correo'] : '', $todos))));
+// Los programas de correo recortan enlaces largos: con muchas personas, los correos se copian y pegan
+$cabenTodos = strlen($invitar('', $correos)) <= 1900;
 ?>
 <?php if ($pines): ?><section class="caja pines"><h2>PIN de acceso</h2><p><b>Anótalos o imprímelos ahora: no se vuelven a mostrar.</b> Entrega a cada persona solo el suyo.</p>
 <div class="tabla"><table><thead><tr><th>No.</th><th>Empleado</th><th>PIN</th></tr></thead><tbody><?php foreach ($pines as [$n, $nom, $pin]): ?><tr><td><?= e($n) ?></td><td><?= e($nom) ?></td><td class="pin"><?= e($pin) ?></td></tr><?php endforeach; ?></tbody></table></div><button type="button" data-imprimir>Imprimir</button></section><?php endif; ?>
 <p class="nota"><?= $activos() ?> de <?= e($EMP['max_empleados']) ?> empleados activos. </p>
-<?php $enlace = (conexion_local() ? 'http://' : 'https://') . $_SERVER['HTTP_HOST'] . '/mi.php?e=' . $EMP['codigo']; ?>
-<section class="caja"><h2>App para empleados</h2><p>Comparte este enlace. Cada persona lo abre en su celular o computadora, entra con su número y PIN, y puede instalarlo como aplicación.</p><p><b><?= e($enlace) ?></b></p><a class="boton suave" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=<?= e(rawurlencode('Registra tu asistencia de ' . $EMP['nombre'] . ' aquí: ' . $enlace . "\nEntra con tu número de empleado y tu PIN.")) ?>">Compartir por WhatsApp</a></section>
+<section class="caja"><h2>App para empleados</h2><p>Comparte este enlace. Cada persona lo abre en su celular o computadora, entra con su número y PIN, y puede instalarlo como aplicación.</p><p><b><?= e($enlace) ?></b></p><a class="boton suave" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=<?= e(rawurlencode('Registra tu asistencia de ' . $EMP['nombre'] . ' aquí: ' . $enlace . "\nEntra con tu número de empleado y tu PIN.")) ?>">Compartir por WhatsApp</a> <a class="boton suave" href="<?= e($invitar('', $cabenTodos ? $correos : [])) ?>">Compartir por correo</a> <button type="button" class="suave" data-copiar="<?= e($enlace) ?>">Copiar enlace</button><?php if ($correos): ?> <button type="button" class="suave" data-copiar="<?= e(implode('; ', $correos)) ?>">Copiar correos (<?= count($correos) ?>)</button><?php endif; ?>
+<p class="nota"><?= !$correos ? 'Agrega el correo institucional en la ficha de cada empleado para invitarlo con un clic.' : ($cabenTodos ? 'El mensaje se abre en tu programa de correo, con quienes tienen correo registrado en copia oculta.' : 'Son muchos correos para abrirlos juntos: usa "Copiar correos" y pégalos en copia oculta (CCO).') ?> Entrega el PIN por separado.</p></section>
 <details class="caja"<?= $editar || !$todos ? ' open' : '' ?>><summary><?= $editar ? 'Editar a ' . e($a['nombre']) : 'Agregar empleado' ?></summary>
 <form method="post" action="/?p=empleados" class="ficha"><?= token() ?><input type="hidden" name="accion" value="guardar"><input type="hidden" name="id" value="<?= $a['id'] ?>">
-<?= campo('numero', 'Número', $a['numero'], 'type="number" min="1" max="999999999" required') . campo('nombre', 'Nombre completo', $a['nombre'], 'required maxlength="160"') . campo('curp', 'CURP', $a['curp'], 'maxlength="18" autocapitalize="characters"') . campo('puesto', 'Puesto', $a['puesto'], 'maxlength="100"') . campo('area', 'Área', $a['area'], 'maxlength="80"', 'El supervisor de un área solo ve a su gente.') . lista('modalidad', 'Modalidad', MODALIDADES, $a['modalidad']) . campo('jornada', 'Jornada diaria (horas)', rtrim(rtrim(number_format($a['jornada_min'] / 60, 2, '.', ''), '0'), '.'), 'type="number" min="1" max="12" step="0.25" required') ?>
+<?= campo('numero', 'Número', $a['numero'], 'type="number" min="1" max="999999999" required') . campo('nombre', 'Nombre completo', $a['nombre'], 'required maxlength="160"') . campo('curp', 'CURP', $a['curp'], 'maxlength="18" autocapitalize="characters"') . campo('correo', 'Correo institucional', $a['correo'], 'type="email" maxlength="190"') . campo('puesto', 'Puesto', $a['puesto'], 'maxlength="100"') . campo('area', 'Área', $a['area'], 'maxlength="80"', 'El supervisor de un área solo ve a su gente.') . lista('modalidad', 'Modalidad', MODALIDADES, $a['modalidad']) . campo('jornada', 'Jornada diaria (horas)', rtrim(rtrim(number_format($a['jornada_min'] / 60, 2, '.', ''), '0'), '.'), 'type="number" min="1" max="12" step="0.25" required') ?>
 <button>Guardar</button><?php if ($editar): ?><a class="boton suave" href="/?p=empleados">Cancelar</a><?php endif; ?></form></details>
 <?php if (!$editar): ?><details class="caja"><summary>Importar una lista</summary><form method="post"><?= token() ?><input type="hidden" name="accion" value="importar">
-<p>Copia y pega desde Excel, en este orden: <b>número, nombre, CURP, puesto, área, modalidad, jornada</b>. Solo el número y el nombre son obligatorios.</p>
+<p>Copia y pega desde Excel, en este orden: <b>número, nombre, CURP, puesto, área, modalidad, jornada, correo</b>. Solo el número y el nombre son obligatorios.</p>
 <label>Lista<textarea name="lista" rows="8" required maxlength="60000" placeholder="101, María López,, Cajera, Ventas"></textarea></label><button>Importar</button></form></details><?php endif; ?>
 <?php if ($todos): ?><div class="tabla"><table><thead><tr><th>No.</th><th>Nombre</th><th>CURP</th><th>Puesto</th><th>Área</th><th>Modalidad</th><th>Acciones</th></tr></thead><tbody>
-<?php foreach ($todos as $x): ?><tr<?= $x['activo'] ? '' : ' class="anulada"' ?>><td><?= e($x['numero']) ?></td><td><?= e($x['nombre']) ?></td><td><?= $x['curp'] ? e($x['curp']) : '<span class="et ambar">Falta</span>' ?></td><td><?= e($x['puesto']) ?></td><td><?= e($x['area']) ?></td><td><?= e(MODALIDADES[$x['modalidad']]) ?></td>
-<td class="acciones"><a href="/?p=empleados&amp;id=<?= $x['id'] ?>">Editar</a><?php if ($x['activo']): ?><?= boton('pin', 'PIN nuevo', ['id' => $x['id']], '¿Generar un PIN nuevo? El anterior dejará de funcionar y tendrá que volver a entrar en su celular o computadora.') . boton('baja', 'Dar de baja', ['id' => $x['id']], '¿Dar de baja a ' . $x['nombre'] . '? Ya no podrá checar; sus registros se conservan.') ?><?php else: ?><?= boton('reactivar', 'Reactivar', ['id' => $x['id']]) ?><?php endif; ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
+<?php foreach ($todos as $x): ?><tr<?= $x['activo'] ? '' : ' class="anulada"' ?>><td><?= e($x['numero']) ?></td><td><?= e($x['nombre']) ?><?php if ($x['correo'] !== ''): ?><br><span class="nota"><?= e($x['correo']) ?></span><?php endif; ?></td><td><?= $x['curp'] ? e($x['curp']) : '<span class="et ambar">Falta</span>' ?></td><td><?= e($x['puesto']) ?></td><td><?= e($x['area']) ?></td><td><?= e(MODALIDADES[$x['modalidad']]) ?></td>
+<td class="acciones"><a href="/?p=empleados&amp;id=<?= $x['id'] ?>">Editar</a><?php if ($x['activo']): ?><?php if ($x['correo'] !== ''): ?><a href="<?= e($invitar($x['correo'], [], $x['nombre'], $x['numero'])) ?>">Invitar por correo</a><?php endif; ?><?= boton('pin', 'PIN nuevo', ['id' => $x['id']], '¿Generar un PIN nuevo? El anterior dejará de funcionar y tendrá que volver a entrar en su celular o computadora.') . boton('baja', 'Dar de baja', ['id' => $x['id']], '¿Dar de baja a ' . $x['nombre'] . '? Ya no podrá checar; sus registros se conservan.') ?><?php else: ?><?= boton('reactivar', 'Reactivar', ['id' => $x['id']]) ?><?php endif; ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>

@@ -12,6 +12,9 @@ function migrar(): void
     if (!$hay('empleados', 'acepto')) {
         bd()->exec('ALTER TABLE empleados ADD acepto DATETIME NULL AFTER baja');
     }
+    if (!$hay('empleados', 'correo')) {
+        bd()->exec("ALTER TABLE empleados ADD correo VARCHAR(190) NOT NULL DEFAULT '' AFTER acepto");
+    }
     if (!$hay('checadas', 'falla')) {
         bd()->exec("ALTER TABLE checadas MODIFY origen ENUM('kiosco','teletrabajo','correccion','personal') NOT NULL, ADD equipo_id INT UNSIGNED NULL AFTER kiosco_id, ADD foto TINYINT(1) NOT NULL DEFAULT 0 AFTER equipo_id,
             ADD lat DECIMAL(9,6) NULL AFTER foto, ADD lng DECIMAL(9,6) NULL AFTER lat, ADD precision_m INT UNSIGNED NULL AFTER lng, ADD falla VARCHAR(120) NOT NULL DEFAULT '' AFTER precision_m");

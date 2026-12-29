@@ -21,8 +21,8 @@ if (($_GET['tipo'] ?? '') === 'respaldo') {
         }
     };
     enviar_xlsx('respaldo-' . $EMP['codigo'] . '-' . local(time(), $z, 'Y-m-d') . '.xlsx', [
-        'Empleados' => $hoja(['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada (min)', 'Activo', 'Alta', 'Baja'], 'SELECT * FROM empleados WHERE empresa_id = ? ORDER BY numero',
-            static fn (array $r): array => [(int) $r['numero'], $r['nombre'], $r['curp'], $r['puesto'], $r['area'], MODALIDADES[$r['modalidad']], (int) $r['jornada_min'], $r['activo'] ? 'Sí' : 'No', local($r['creado'], $z), $r['baja'] ? local($r['baja'], $z) : '']),
+        'Empleados' => $hoja(['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada (min)', 'Activo', 'Alta', 'Baja', 'Correo'], 'SELECT * FROM empleados WHERE empresa_id = ? ORDER BY numero',
+            static fn (array $r): array => [(int) $r['numero'], $r['nombre'], $r['curp'], $r['puesto'], $r['area'], MODALIDADES[$r['modalidad']], (int) $r['jornada_min'], $r['activo'] ? 'Sí' : 'No', local($r['creado'], $z), $r['baja'] ? local($r['baja'], $z) : '', $r['correo']]),
         'Checadas' => $hoja(['Folio', 'Número', 'Nombre', 'Tipo', 'Momento', 'Origen', 'Motivo', 'Registró', 'IP', 'Anulada', 'Anuló', 'Motivo de anulación', 'Latitud', 'Longitud', 'Precisión (m)', 'Con foto', 'Falla (usó PIN)'],
             'SELECT c.*, e.numero, e.nombre, u.usuario, a.usuario AS anulo FROM checadas c JOIN empleados e ON e.id = c.empleado_id LEFT JOIN usuarios u ON u.id = c.usuario_id LEFT JOIN usuarios a ON a.id = c.anulada_por WHERE c.empresa_id = ? ORDER BY c.id',
             static fn (array $r): array => [(int) $r['id'], (int) $r['numero'], $r['nombre'], TIPOS[$r['tipo']], local($r['momento'], $z, 'Y-m-d H:i:s'), ORIGENES[$r['origen']], $r['motivo'], $r['usuario'] ?? '', $r['ip'], $r['anulada'] ? local($r['anulada'], $z, 'Y-m-d H:i:s') : '', $r['anulo'] ?? '', $r['anulada_motivo'], $r['lat'] ?? '', $r['lng'] ?? '', $r['precision_m'] === null ? '' : (int) $r['precision_m'], $r['foto'] ? 'Sí' : 'No', $r['falla']]),
