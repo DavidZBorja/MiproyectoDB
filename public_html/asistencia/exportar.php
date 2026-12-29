@@ -30,6 +30,17 @@ if (($_GET['tipo'] ?? '') === 'respaldo') {
             static fn (array $r): array => [local($r['momento'], $z, 'Y-m-d H:i:s'), $r['usuario'], $r['accion'], $r['motivo'], $r['ip']]),
     ]);
 }
+if (($_GET['tipo'] ?? '') === 'plantilla') {
+    if (!$ADMIN) {
+        ir('/');
+    }
+    $cabeza = ['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada', 'Correo'];
+    enviar_xlsx('plantilla-empleados.xlsx', [
+        'Empleados' => [$cabeza],
+        'Ejemplo' => [$cabeza, [101, 'María Ejemplo Pérez', 'XEXX010101MNEXXXA4', 'Cajera', 'Ventas', 'presencial', 8, 'maria@tuempresa.com'], [102, 'Juan Ejemplo Ruiz', '', 'Analista', 'Sistemas', 'teletrabajo', 7.5, '']],
+        'Instrucciones' => [['Columna', 'Qué escribir'], ['Número', 'Obligatorio. Número de empleado, sin repetir.'], ['Nombre', 'Obligatorio. Nombre completo.'], ['CURP', 'Opcional. 18 caracteres.'], ['Puesto', 'Opcional.'], ['Área', 'Opcional. Escríbela siempre igual: el supervisor de un área solo ve a su gente.'], ['Modalidad', 'presencial, teletrabajo o mixta. Vacío: presencial.'], ['Jornada', 'Horas por día, de 1 a 12. Vacío: 8.'], ['Correo', 'Opcional. Correo institucional.'], ['', 'Llena solo la hoja Empleados: es la única que se importa.']],
+    ]);
+}
 [$desde, $hasta] = rango();
 unset($_SESSION['avisos']);
 $id = (int) texto($_GET, 'id', 10);

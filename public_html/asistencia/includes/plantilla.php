@@ -13,7 +13,7 @@ function cabeza(string $titulo, string $clase = '', string $app = ''): void
 <meta name="robots" content="noindex">
 <title><?= e($titulo) ?> · Asistencia</title>
 <link rel="icon" href="/assets/favicon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=3">
+<link rel="stylesheet" href="/assets/app.css?v=4">
 <?php if ($app !== ''): ?>
 <link rel="manifest" href="/manifest.php?e=<?= e($app) ?>">
 <link rel="apple-touch-icon" href="/assets/icono-180.png">

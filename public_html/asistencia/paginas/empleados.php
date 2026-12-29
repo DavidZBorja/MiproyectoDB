@@ -1,4 +1,15 @@
 <?php
+// Orden de las columnas y nombres que se aceptan en el encabezado
+const COLUMNAS_EMPLEADOS = [
+    'numero' => ['numero', 'no', 'num', 'numero de empleado', 'no de empleado', 'num empleado', 'clave'],
+    'nombre' => ['nombre', 'nombre completo', 'empleado'],
+    'curp' => ['curp'],
+    'puesto' => ['puesto', 'cargo'],
+    'area' => ['area', 'departamento'],
+    'modalidad' => ['modalidad'],
+    'jornada' => ['jornada', 'jornada diaria', 'jornada horas', 'jornada diaria horas', 'jornada min', 'horas'],
+    'correo' => ['correo', 'correo institucional', 'correo electronico', 'email', 'e mail'],
+];
 $activos = static fn (): int => (int) consulta('SELECT COUNT(*) FROM empleados WHERE empresa_id = ? AND activo = 1', [$EMP['id']])->fetchColumn();
 $leer = static function (array $d): array|string {
     $x = ['numero' => (int) texto($d, 'numero', 9), 'nombre' => texto($d, 'nombre', 160), 'curp' => mb_strtoupper(texto($d, 'curp', 18)), 'puesto' => texto($d, 'puesto', 100), 'area' => texto($d, 'area', 80),
@@ -66,25 +77,25 @@ if ($accion !== '') {
             avisar($n ? 'Empleado reactivado.' : 'Empleado dado de baja. Sus registros se conservan.');
         }
     } elseif ($accion === 'importar') {
-        $lineas = preg_split('/\R/u', texto($_POST, 'lista', 60000), -1, PREG_SPLIT_NO_EMPTY);
+        require __DIR__ . '/../includes/leer_tabla.php';
+        $filas = isset($_FILES['archivo']) ? leer_tabla($_FILES['archivo']) : filas_de_texto(texto($_POST, 'lista', 60000));
         $buenos = $errores = $vistos = [];
-        foreach ($lineas as $i => $l) {
-            $sep = str_contains($l, "\t") ? "\t" : (str_contains($l, ';') ? ';' : ',');
-            $c = array_pad(str_getcsv($l, $sep, '"', ''), 8, '');
-            if ($i === 0 && !is_numeric(trim((string) $c[0]))) {
-                continue; // encabezado
-            }
-            $x = $leer(array_combine(['numero', 'nombre', 'curp', 'puesto', 'area', 'modalidad', 'jornada', 'correo'], array_slice($c, 0, 8)));
+        if (is_string($filas)) {
+            avisar('No se importó nadie: ' . $filas . '.', 'mal');
+            ir($volver);
+        }
+        foreach (acomodar($filas, COLUMNAS_EMPLEADOS) as $i => $c) {
+            $x = $leer($c);
             $x = is_array($x) && (isset($vistos[$x['numero']]) || $existe($x['numero'])) ? 'el número ' . $x['numero'] . ' está repetido' : $x;
             if (is_string($x)) {
-                $errores[] = 'Línea ' . ($i + 1) . ': ' . $x;
+                $errores[] = 'Fila ' . $i . ': ' . $x;
             } else {
                 $vistos[$x['numero']] = true;
                 $buenos[] = $x;
             }
         }
         if ($errores) {
-            avisar('No se importó nadie. ' . implode('. ', array_slice($errores, 0, 8)) . '.', 'mal');
+            avisar('No se importó nadie. ' . implode('. ', array_slice($errores, 0, 8)) . '.' . (count($errores) > 8 ? ' Y ' . (count($errores) - 8) . ' filas más con errores.' : ''), 'mal');
         } elseif (!$buenos) {
             avisar('La lista está vacía.', 'mal');
         } elseif ($activos() + count($buenos) > $EMP['max_empleados']) {
@@ -124,8 +135,12 @@ $cabenTodos = strlen($invitar('', $correos)) <= 1900;
 <form method="post" action="/?p=empleados" class="ficha"><?= token() ?><input type="hidden" name="accion" value="guardar"><input type="hidden" name="id" value="<?= $a['id'] ?>">
 <?= campo('numero', 'Número', $a['numero'], 'type="number" min="1" max="999999999" required') . campo('nombre', 'Nombre completo', $a['nombre'], 'required maxlength="160"') . campo('curp', 'CURP', $a['curp'], 'maxlength="18" autocapitalize="characters"') . campo('correo', 'Correo institucional', $a['correo'], 'type="email" maxlength="190"') . campo('puesto', 'Puesto', $a['puesto'], 'maxlength="100"') . campo('area', 'Área', $a['area'], 'maxlength="80"', 'El supervisor de un área solo ve a su gente.') . lista('modalidad', 'Modalidad', MODALIDADES, $a['modalidad']) . campo('jornada', 'Jornada diaria (horas)', rtrim(rtrim(number_format($a['jornada_min'] / 60, 2, '.', ''), '0'), '.'), 'type="number" min="1" max="12" step="0.25" required') ?>
 <button>Guardar</button><?php if ($editar): ?><a class="boton suave" href="/?p=empleados">Cancelar</a><?php endif; ?></form></details>
-<?php if (!$editar): ?><details class="caja"><summary>Importar una lista</summary><form method="post"><?= token() ?><input type="hidden" name="accion" value="importar">
-<p>Copia y pega desde Excel, en este orden: <b>número, nombre, CURP, puesto, área, modalidad, jornada, correo</b>. Solo el número y el nombre son obligatorios.</p>
+<?php if (!$editar): ?><details class="caja"><summary>Importar desde Excel</summary>
+<p>1. <a href="/exportar.php?tipo=plantilla">Descarga la plantilla</a>, llénala y guárdala. 2. Súbela aquí.</p>
+<form method="post" enctype="multipart/form-data"><?= token() ?><input type="hidden" name="accion" value="importar">
+<label>Archivo de Excel (.xlsx) o CSV<input type="file" name="archivo" required accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label><button>Subir archivo</button></form>
+<p class="nota">También sirve tu propio Excel. Se lee la primera hoja, con las columnas en este orden o con estos encabezados: <b>número, nombre, CURP, puesto, área, modalidad, jornada, correo</b>. Solo el número y el nombre son obligatorios. Si una fila tiene un error, no se importa nadie y te decimos cuál corregir.</p>
+<h3>O copia y pega</h3><form method="post"><?= token() ?><input type="hidden" name="accion" value="importar">
 <label>Lista<textarea name="lista" rows="8" required maxlength="60000" placeholder="101, María López,, Cajera, Ventas"></textarea></label><button>Importar</button></form></details><?php endif; ?>
 <?php if ($todos): ?><div class="tabla"><table><thead><tr><th>No.</th><th>Nombre</th><th>CURP</th><th>Puesto</th><th>Área</th><th>Modalidad</th><th>Acciones</th></tr></thead><tbody>
 <?php foreach ($todos as $x): ?><tr<?= $x['activo'] ? '' : ' class="anulada"' ?>><td><?= e($x['numero']) ?></td><td><?= e($x['nombre']) ?><?php if ($x['correo'] !== ''): ?><br><span class="nota"><?= e($x['correo']) ?></span><?php endif; ?></td><td><?= $x['curp'] ? e($x['curp']) : '<span class="et ambar">Falta</span>' ?></td><td><?= e($x['puesto']) ?></td><td><?= e($x['area']) ?></td><td><?= e(MODALIDADES[$x['modalidad']]) ?></td>
