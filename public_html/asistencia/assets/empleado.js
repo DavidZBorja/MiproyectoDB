@@ -40,7 +40,7 @@
     $('c-camara').textContent = malCam ? 'Sin cámara: ' + fallas.cam : 'Abriendo la cámara…';
     $('c-ubicacion').textContent = malUbi ? 'Sin ubicación: ' + fallas.ubi : lugar ? 'Ubicación lista, con un margen de ' + Math.ceil(lugar.accuracy) + ' m.' : 'Buscando tu ubicación…';
     var ayuda = [];
-    if (mal) ayuda.push('Puedes registrar con tu PIN. Tu supervisor verá que ' + (malCam && malUbi ? 'faltaron la foto y la ubicación.' : malCam ? 'faltó la foto.' : 'faltó la ubicación.'));
+    if (mal) ayuda.push('Puedes registrar con tu PIN. Recursos Humanos verá que ' + (malCam && malUbi ? 'faltaron la foto y la ubicación.' : malCam ? 'faltó la foto.' : 'faltó la ubicación.'));
     if (fallas.permiso) ayuda.push(ios ? 'Para dar permiso: Ajustes del iPhone, Privacidad y seguridad, y activa Cámara y Localización para Safari o para esta app.' : 'Para dar permiso: toca el icono junto a la dirección de la página, abre Permisos y activa Cámara y Ubicación.');
     if (lugar && lugar.accuracy > 200) ayuda.push('Tu equipo entrega una ubicación aproximada. En el celular, activa el GPS y la opción "Ubicación precisa".');
     $('c-ayuda').textContent = ayuda.join(' '); $('c-ayuda').hidden = !ayuda.length;

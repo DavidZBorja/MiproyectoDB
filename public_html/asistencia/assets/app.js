@@ -19,3 +19,13 @@ document.addEventListener('click', function (ev) {
     setTimeout(function () { b.textContent = antes; }, 2000);
   }, manual);
 });
+// Contratos: muestra el IVA y el total mientras se escribe
+var fc = document.querySelector('[data-iva]');
+if (fc) {
+  var pesos = function (n) { return n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }); };
+  var total = function () {
+    var s = parseFloat(fc.elements.subtotal.value) || 0, i = Math.round(s * fc.dataset.iva * 100) / 100;
+    fc.querySelector('[data-total]').textContent = 'IVA: ' + pesos(i) + '. El cliente paga: ' + pesos(s + i);
+  };
+  fc.addEventListener('input', total); total();
+}

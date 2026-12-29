@@ -16,10 +16,10 @@ if ($accion === 'resolver') {
     ir('/?p=solicitudes');
 }
 $v = [$EMP['id']];
-if (!$ADMIN) {
-    $v[] = $U['area'];
+if ($AREA !== '') {
+    $v[] = $AREA;
 }
-$ss = consulta('SELECT s.*, e.nombre, e.numero, u.nombre AS quien FROM solicitudes s JOIN empleados e ON e.id = s.empleado_id LEFT JOIN usuarios u ON u.id = s.resuelta_por WHERE s.empresa_id = ?' . ($ADMIN ? '' : ' AND e.area = ?') . " ORDER BY s.estado = 'pendiente' DESC, s.id DESC LIMIT 200", $v)->fetchAll();
+$ss = consulta('SELECT s.*, e.nombre, e.numero, u.nombre AS quien FROM solicitudes s JOIN empleados e ON e.id = s.empleado_id LEFT JOIN usuarios u ON u.id = s.resuelta_por WHERE s.empresa_id = ?' . ($AREA === '' ? '' : ' AND e.area = ?') . " ORDER BY s.estado = 'pendiente' DESC, s.id DESC LIMIT 200", $v)->fetchAll();
 ?>
 <p class="nota">Aquí llegan los retardos y otras incidencias que avisan los empleados, y las correcciones que piden. Si es una corrección, primero corrige el día y después responde. Justificar una incidencia no cambia las horas registradas.</p>
 <?php if (!$ss): ?><p class="vacio">No hay incidencias ni solicitudes.</p><?php endif; ?>

@@ -1,5 +1,5 @@
 <?php
-/** Entrada de administradores y supervisores. */
+/** Entrada de administradores y responsables de RH. */
 declare(strict_types=1);
 require __DIR__ . '/includes/inicio.php';
 require __DIR__ . '/includes/plantilla.php';

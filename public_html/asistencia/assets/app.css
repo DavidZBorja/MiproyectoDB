@@ -114,3 +114,7 @@ a.et { text-decoration: none; }
 .barra .marca.empresa { max-width: 330px; }
 .zona-peligro { border: 2px solid var(--rojo); }
 .rojo-txt { color: var(--rojo); }
+.calendario { table-layout: fixed; min-width: 720px; } .calendario td { height: 84px; vertical-align: top; border-right: 1px solid var(--linea); }
+.calendario span { display: block; font-size: .85rem; color: var(--suave); } .calendario .fuera { background: #f8fafc; } .calendario .fuera span { opacity: .55; }
+.calendario .hoy span { color: var(--texto); font-weight: 700; text-decoration: underline; } .calendario .et { display: block; margin-top: .25rem; border-radius: 6px; white-space: normal; overflow-wrap: anywhere; }
+.mes { align-self: center; min-width: 9.5rem; text-align: center; }

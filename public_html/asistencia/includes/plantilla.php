@@ -14,7 +14,7 @@ function cabeza(string $titulo, string $clase = '', string $app = '', ?array $ma
 <meta name="robots" content="noindex">
 <title><?= e($titulo) ?> · Asistencia</title>
 <link rel="icon" href="<?= $marca && $marca['logo'] ? e(url_marca($marca, '192')) : '/assets/favicon.svg' ?>">
-<link rel="stylesheet" href="/assets/app.css?v=6">
+<link rel="stylesheet" href="/assets/app.css?v=7">
 <?php if ($marca && $marca['color'] !== ''): ?><link rel="stylesheet" href="<?= e(url_marca($marca, 'css')) ?>">
 <?php endif; ?>
 <?php if ($app !== ''): ?>
@@ -31,7 +31,7 @@ function cabeza(string $titulo, string $clase = '', string $app = '', ?array $ma
 
 function pie(string $script = 'app'): void
 {
-    echo '<script src="/assets/' . $script . '.js?v=4" defer></script></body></html>';
+    echo '<script src="/assets/' . $script . '.js?v=5" defer></script></body></html>';
 }
 
 function avisos(): void

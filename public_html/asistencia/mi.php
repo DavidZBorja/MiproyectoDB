@@ -106,7 +106,7 @@ cabeza('Mi asistencia', 'app', $codigo, $EMP); ?>
 <?php if ($puede && !$yo['acepto']): ?><section class="caja"><h2>Antes de empezar</h2>
 <p>Al registrar tu asistencia, <b><?= e($EMP['razon_social'] ?: $EMP['nombre']) ?></b> guardará:</p>
 <ul><li><b>Una foto tuya</b>, solo en ese momento. No se usa reconocimiento facial y se borra a los <?= e($EMP['fotos_dias']) ?> días.</li><li><b>Tu ubicación</b>, solo en ese momento. No se te sigue durante el día.</li><li><b>La fecha y la hora</b> de cada registro.</li></ul>
-<p>La ven tu supervisor y los administradores de tu empresa. Pídele a tu empresa su aviso de privacidad completo.</p><?= boton('aceptar', 'Entiendo y acepto', [], '', 'grande') ?></section>
+<p>La ven Recursos Humanos o Nómina y los administradores de tu empresa. Pídele a tu empresa su aviso de privacidad completo.</p><?= boton('aceptar', 'Entiendo y acepto', [], '', 'grande') ?></section>
 <?php elseif ($puede): ?><section class="caja" id="checar" data-empresa="<?= e($codigo) ?>">
 <div id="c-elegir"><h2>Registrar ahora</h2><p><?= $u ? 'Último registro: ' . e(TIPOS[$u['tipo']] . ', ' . local($u['momento'], $z)) : 'Todavía no tienes registros.' ?></p>
 <div class="acciones"><?php foreach (siguientes($u, time()) as $t): ?><button type="button" class="grande" data-tipo="<?= $t ?>"><?= e(BOTONES[$t]) ?></button><?php endforeach; ?></div>
@@ -121,7 +121,7 @@ cabeza('Mi asistencia', 'app', $codigo, $EMP); ?>
 <p id="c-error" class="aviso mal" role="alert" hidden></p></section>
 <?php else: ?><p class="aviso ambar">Tu empresa pide que registres tu entrada y salida en el kiosco. Aquí puedes consultar tus horas.</p><?php endif; ?>
 <details class="caja" id="incidencia"<?= isset($_GET['avisar']) ? ' open' : '' ?>><summary class="boton suave">Notificar una incidencia</summary>
-<p>¿Llegaste tarde o tuviste un contratiempo? Explica qué pasó. Lo verán tu supervisor y los administradores.</p>
+<p>¿Llegaste tarde o tuviste un contratiempo? Explica qué pasó. Lo verán Recursos Humanos o Nómina y los administradores.</p>
 <form method="post" class="ficha"><?= token() ?><input type="hidden" name="accion" value="incidencia"><?= lista('tipo', 'Qué pasó', INCIDENCIAS) . campo('fecha', 'Día', $hoy, 'type="date" required min="' . sumar_dias($hoy, -60) . '" max="' . sumar_dias($hoy, 30) . '"') ?><label>Motivo<textarea name="detalle" rows="3" required minlength="10" maxlength="500" placeholder="Hubo un accidente en Periférico y llegué 20 minutos tarde"></textarea></label><button>Enviar incidencia</button></form></details>
 <h2>Mis registros</h2>
 <form class="filtros"><input type="hidden" name="e" value="<?= e($codigo) ?>"><?= campo('mes', 'Mes', $mes, 'type="month"') ?><button>Ver</button></form>

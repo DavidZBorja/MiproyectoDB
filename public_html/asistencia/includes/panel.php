@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/inicio.php';
 require __DIR__ . '/plantilla.php';
 require __DIR__ . '/fotos.php';
+require __DIR__ . '/contratos.php';
 iniciar_sesion();
 
 $U = empty($_SESSION['uid']) ? false : consulta('SELECT u.*, e.activa FROM usuarios u LEFT JOIN empresas e ON e.id = u.empresa_id WHERE u.id = ? AND u.activo = 1', [$_SESSION['uid']])->fetch();
@@ -14,17 +15,19 @@ if (!$U || (int) $U['version'] !== ($_SESSION['version'] ?? 0) || ($U['empresa_i
 // El administrador general elige la empresa; los demás solo ven la suya
 $idEmpresa = $U['rol'] === 'general' ? ($_SESSION['empresa'] ?? 0) : $U['empresa_id'];
 $EMP = consulta('SELECT * FROM empresas WHERE id = ?', [$idEmpresa])->fetch() ?: null;
-$ADMIN = $U['rol'] !== 'supervisor';
+$ADMIN = in_array($U['rol'], ['general', 'admin'], true);
+// El responsable de RH ve toda la empresa, salvo que se le asigne solo un área
+$AREA = $ADMIN ? '' : $U['area'];
 
-/** Empleados visibles: el supervisor solo ve los de su área. */
+/** Empleados visibles: con área asignada, solo los de esa área. */
 function empleados(bool $soloActivos = true, int $id = 0): array
 {
-    global $U, $EMP;
+    global $AREA, $EMP;
     $sql = 'SELECT * FROM empleados WHERE empresa_id = ?';
     $v = [$EMP['id']];
-    if ($U['rol'] === 'supervisor') {
+    if ($AREA !== '') {
         $sql .= ' AND area = ?';
-        $v[] = $U['area'];
+        $v[] = $AREA;
     }
     if ($soloActivos) {
         $sql .= ' AND activo = 1';

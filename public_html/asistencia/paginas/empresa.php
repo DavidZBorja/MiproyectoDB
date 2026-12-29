@@ -38,6 +38,7 @@ if ($accion === 'marca' || $accion === 'quitar_logo') {
     ir('/?p=empresa');
 }
 ?>
+<?= $U['rol'] === 'admin' ? aviso_vigencia($EMP, true) : '' ?>
 <form method="post" enctype="multipart/form-data" class="ficha caja"><?= token() ?><input type="hidden" name="accion" value="marca"><div class="muestra"><?php if ($EMP['logo']): ?><img src="<?= e(url_marca($EMP, 'logo')) ?>" alt="Logo actual"><?php else: ?><span class="nota">Todavía no hay logo</span><?php endif; ?></div>
 <label>Logo de la empresa<input type="file" name="logo" accept="image/png,image/jpeg,image/webp"><small>PNG, JPG o WebP. De preferencia, PNG con fondo transparente.</small></label>
 <div><?= campo('color', 'Color de los botones', $EMP['color'] ?: COLOR_BASE, 'type="color"', 'Si es muy claro, se oscurece para que se lea.') ?><label class="marcar"><input type="checkbox" name="auto" value="1" checked> Al subir un logo, tomar su color</label></div>

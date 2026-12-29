@@ -14,7 +14,7 @@ if ($accion !== '') {
             $id = (int) bd()->lastInsertId();
             bitacora($id, $U['usuario'], "Creó la empresa $nombre");
             $_SESSION['empresa'] = $id;
-            avisar('Empresa creada. Completa la razón social y el registro patronal.');
+            avisar('Empresa creada. Completa la razón social y el registro patronal, y registra su contrato en Contratos.');
             if (($_FILES['logo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
                 $color = guardar_logo($id, $_FILES['logo']);
                 if ($color === null) {
@@ -46,7 +46,7 @@ if ($accion !== '') {
                 }
                 $n = (int) consulta('SELECT COUNT(*) FROM empleados WHERE empresa_id = ?', [$id])->fetchColumn();
                 consulta('DELETE q FROM equipos q JOIN empleados p ON p.id = q.empleado_id WHERE p.empresa_id = ?', [$id]);
-                foreach (['solicitudes', 'checadas', 'kioscos', 'empleados', 'usuarios', 'bitacora'] as $t) {
+                foreach (['contratos', 'solicitudes', 'checadas', 'kioscos', 'empleados', 'usuarios', 'bitacora'] as $t) {
                     consulta("DELETE FROM $t WHERE empresa_id = ?", [$id]);
                 }
                 consulta('DELETE FROM empresas WHERE id = ?', [$id]);
@@ -74,7 +74,7 @@ $eliminar = consulta('SELECT e.*, (SELECT COUNT(*) FROM empleados x WHERE x.empr
 $es = consulta('SELECT e.*, (SELECT COUNT(*) FROM empleados x WHERE x.empresa_id = e.id AND x.activo = 1) AS n FROM empresas e ORDER BY e.nombre')->fetchAll();
 ?>
 <?php if ($eliminar): ?><section class="caja zona-peligro"><h2>Eliminar <?= e($eliminar['nombre']) ?></h2>
-<p>Se borrarán para siempre <b><?= $eliminar['n'] ?> empleados</b>, <b><?= $eliminar['c'] ?> checadas</b>, sus fotos, incidencias, usuarios, bitácora y logo. <b>No se puede deshacer.</b></p>
+<p>Se borrarán para siempre <b><?= $eliminar['n'] ?> empleados</b>, <b><?= $eliminar['c'] ?> checadas</b>, sus fotos, incidencias, usuarios, contratos, bitácora y logo. <b>No se puede deshacer.</b></p>
 <p>Antes descarga su respaldo: toca "Abrir" en la tabla y entra a Empresa. La empresa puede estar obligada a conservar sus registros de jornada.</p>
 <form method="post" action="/?p=empresas" class="ficha"><?= token() ?><input type="hidden" name="accion" value="eliminar"><input type="hidden" name="id" value="<?= $eliminar['id'] ?>"><?= campo('confirma', 'Para confirmar, escribe: ' . $eliminar['codigo'], '', 'required maxlength="30" autocomplete="off" autocapitalize="none"') ?><button class="peligro">Eliminar para siempre</button><a class="boton suave" href="/?p=empresas">Cancelar</a></form></section><?php endif; ?>
 <form method="post" enctype="multipart/form-data" class="ficha caja"><?= token() ?><input type="hidden" name="accion" value="crear"><?= campo('nombre', 'Nombre de la empresa', '', 'required maxlength="120"') . campo('codigo', 'Código corto', '', 'required maxlength="30" pattern="[a-z0-9\-]{3,30}" autocapitalize="none" placeholder="mi-cliente"', 'Aparece en el enlace de los empleados.') . campo('max', 'Máximo de empleados', 100, 'type="number" min="1" max="1000" required') ?><label>Logo<input type="file" name="logo" accept="image/png,image/jpeg,image/webp"><small>Opcional. La app toma su color.</small></label><button>Crear empresa</button></form>

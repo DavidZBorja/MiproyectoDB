@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS empresas (
   color VARCHAR(7) NOT NULL DEFAULT '',
   -- Versión del logo; 0 si no tiene
   logo INT UNSIGNED NOT NULL DEFAULT 0,
+  -- A quién se avisa para renovar
+  contacto VARCHAR(120) NOT NULL DEFAULT '',
+  contacto_tel VARCHAR(20) NOT NULL DEFAULT '',
+  contacto_correo VARCHAR(190) NOT NULL DEFAULT '',
   creada DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -29,7 +33,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   usuario VARCHAR(60) NOT NULL UNIQUE,
   nombre VARCHAR(120) NOT NULL,
   clave_hash VARCHAR(255) NOT NULL,
-  rol ENUM('general','admin','supervisor') NOT NULL,
+  rol ENUM('general','admin','rh') NOT NULL,
   area VARCHAR(80) NOT NULL DEFAULT '',
   activo TINYINT(1) NOT NULL DEFAULT 1,
   cambiar_clave TINYINT(1) NOT NULL DEFAULT 0,
@@ -130,6 +134,21 @@ CREATE TABLE IF NOT EXISTS solicitudes (
   KEY empresa (empresa_id, estado),
   FOREIGN KEY (empresa_id) REFERENCES empresas (id),
   FOREIGN KEY (empleado_id) REFERENCES empleados (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Cada renovación es un renglón nuevo; importes sin IVA y su IVA
+CREATE TABLE IF NOT EXISTS contratos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id INT UNSIGNED NOT NULL,
+  plan ENUM('mensual','anual') NOT NULL,
+  inicio DATE NOT NULL,
+  fin DATE NOT NULL,
+  subtotal DECIMAL(10,2) NOT NULL,
+  iva DECIMAL(10,2) NOT NULL,
+  usuario_id INT UNSIGNED NOT NULL,
+  creado DATETIME NOT NULL,
+  KEY empresa (empresa_id, fin),
+  FOREIGN KEY (empresa_id) REFERENCES empresas (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS bitacora (

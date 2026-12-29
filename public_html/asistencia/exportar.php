@@ -40,7 +40,7 @@ if (($_GET['tipo'] ?? '') === 'plantilla') {
     enviar_xlsx('plantilla-empleados.xlsx', [
         'Empleados' => [$cabeza],
         'Ejemplo' => [$cabeza, [101, 'María Ejemplo Pérez', 'XEXX010101MNEXXXA4', 'Cajera', 'Ventas', 'presencial', 8, 'maria@tuempresa.com'], [102, 'Juan Ejemplo Ruiz', '', 'Analista', 'Sistemas', 'teletrabajo', 7.5, '']],
-        'Instrucciones' => [['Columna', 'Qué escribir'], ['Número', 'Obligatorio. Número de empleado, sin repetir.'], ['Nombre', 'Obligatorio. Nombre completo.'], ['CURP', 'Opcional. 18 caracteres.'], ['Puesto', 'Opcional.'], ['Área', 'Opcional. Escríbela siempre igual: el supervisor de un área solo ve a su gente.'], ['Modalidad', 'presencial, teletrabajo o mixta. Vacío: presencial.'], ['Jornada', 'Horas por día, de 1 a 12. Vacío: 8.'], ['Correo', 'Opcional. Correo institucional.'], ['', 'Llena solo la hoja Empleados: es la única que se importa.']],
+        'Instrucciones' => [['Columna', 'Qué escribir'], ['Número', 'Obligatorio. Número de empleado, sin repetir.'], ['Nombre', 'Obligatorio. Nombre completo.'], ['CURP', 'Opcional. 18 caracteres.'], ['Puesto', 'Opcional.'], ['Área', 'Opcional. Escríbela siempre igual: sirve para asignar a un responsable solo su área.'], ['Modalidad', 'presencial, teletrabajo o mixta. Vacío: presencial.'], ['Jornada', 'Horas por día, de 1 a 12. Vacío: 8.'], ['Correo', 'Opcional. Correo institucional.'], ['', 'Llena solo la hoja Empleados: es la única que se importa.']],
     ]);
 }
 [$desde, $hasta] = rango();
@@ -50,7 +50,7 @@ $lista = $id ? [empleado($id)] : empleados(false);
 anotar("Descargó registros del $desde al $hasta");
 session_write_close();
 $resumen = [['Número', 'Nombre', 'Días con registro', 'Horas ordinarias', 'Horas extraordinarias', 'Registros por revisar']];
-$detalle = (static function () use ($EMP, $ADMIN, $z, $lista, $desde, $hasta, &$resumen): Generator {
+$detalle = (static function () use ($EMP, $AREA, $z, $lista, $desde, $hasta, &$resumen): Generator {
     yield ['Empresa', 'Razón social', 'Registro patronal', 'Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Fecha', 'Entrada', 'Salida', 'Salida y regreso de comida', 'Comida (min)', 'Horas trabajadas', 'Horas ordinarias', 'Horas extraordinarias', 'Estado', 'Corregida'];
     foreach (jornadas($EMP, $lista, $desde, $hasta) as $emp => $ts) {
         $ord = $ext = $rev = 0;
@@ -59,7 +59,7 @@ $detalle = (static function () use ($EMP, $ADMIN, $z, $lista, $desde, $hasta, &$
             $ord += $t['ord'];
             $ext += $t['extra'];
             $rev += (int) in_array($t['estado'], ['Falta salida', 'Falta entrada', 'Revisar comida'], true);
-            yield [$EMP['nombre'], $EMP['razon_social'], $EMP['registro_patronal'], (int) $emp['numero'], $emp['nombre'], $ADMIN ? $emp['curp'] : '', $emp['puesto'], $emp['area'], MODALIDADES[$emp['modalidad']], $t['fecha'], $h($t['entrada']), $h($t['salida']),
+            yield [$EMP['nombre'], $EMP['razon_social'], $EMP['registro_patronal'], (int) $emp['numero'], $emp['nombre'], $AREA === '' ? $emp['curp'] : '', $emp['puesto'], $emp['area'], MODALIDADES[$emp['modalidad']], $t['fecha'], $h($t['entrada']), $h($t['salida']),
                 implode(', ', array_map(static fn (array $d): string => local($d[0], $z, 'H:i') . '-' . local($d[1], $z, 'H:i'), $t['descansos'])), $t['descanso_min'],
                 $t['min'] === null ? '' : round($t['min'] / 60, 2), round($t['ord'] / 60, 2), round($t['extra'] / 60, 2), $t['estado'], $t['corregida'] ? 'Sí' : 'No'];
         }

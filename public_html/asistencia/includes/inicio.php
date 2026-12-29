@@ -23,7 +23,7 @@ const TIPOS = ['entrada' => 'Entrada', 'descanso_inicio' => 'Salida a comer', 'd
 const BOTONES = ['salida' => 'Salida, fin de jornada'] + TIPOS;
 const INCIDENCIAS = ['retardo' => 'Llegué tarde', 'aviso_retardo' => 'Voy a llegar tarde', 'comida' => 'Me retrasé al regresar de comer', 'salida' => 'Salida antes de tiempo', 'falta' => 'No pude o no podré asistir', 'equipo' => 'Falla de mi equipo o de internet', 'otro' => 'Otro motivo'];
 const MODALIDADES = ['presencial' => 'Presencial', 'teletrabajo' => 'Teletrabajo', 'mixta' => 'Mixta'];
-const ROLES = ['general' => 'Administrador general', 'admin' => 'Administrador', 'supervisor' => 'Supervisor'];
+const ROLES = ['general' => 'Administrador general', 'admin' => 'Administrador', 'rh' => 'Responsable de RH y Nómina'];
 
 require_once __DIR__ . '/jornada.php';
 
@@ -233,7 +233,7 @@ function identificar(int $empresa, int $numero, string $pin, string $canal): arr
     $cuenta = "pin:$canal:$empresa:$numero";
     $origen = "pin-origen:$canal:$empresa:" . ip();
     if (bloqueado($cuenta, 5) || bloqueado($origen, 60)) {
-        return 'Demasiados intentos. Espera 15 minutos o avisa a tu supervisor.';
+        return 'Demasiados intentos. Espera 15 minutos o avisa a Recursos Humanos.';
     }
     $emp = consulta('SELECT * FROM empleados WHERE empresa_id = ? AND numero = ? AND activo = 1', [$empresa, $numero])->fetch();
     $ok = password_verify($pin, $emp['pin_hash'] ?? HASH_FALSO);

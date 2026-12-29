@@ -27,8 +27,19 @@ function migrar(): void
     if (!$hay('solicitudes', 'tipo')) {
         bd()->exec("ALTER TABLE solicitudes ADD tipo VARCHAR(20) NOT NULL DEFAULT 'correccion' AFTER empleado_id");
     }
+    // Versión 4: contratos y responsable de RH en lugar de supervisor
+    if (!$hay('empresas', 'contacto')) {
+        bd()->exec("ALTER TABLE empresas ADD contacto VARCHAR(120) NOT NULL DEFAULT '' AFTER logo, ADD contacto_tel VARCHAR(20) NOT NULL DEFAULT '' AFTER contacto, ADD contacto_correo VARCHAR(190) NOT NULL DEFAULT '' AFTER contacto_tel");
+    }
+    if (str_contains((string) consulta("SELECT column_type FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'usuarios' AND column_name = 'rol'")->fetchColumn(), 'supervisor')) {
+        bd()->exec("ALTER TABLE usuarios MODIFY rol ENUM('general','admin','supervisor','rh') NOT NULL");
+        bd()->exec("UPDATE usuarios SET rol = 'rh' WHERE rol = 'supervisor'");
+        bd()->exec("ALTER TABLE usuarios MODIFY rol ENUM('general','admin','rh') NOT NULL");
+    }
     // Las tablas nuevas se crean con el mismo esquema de una instalación limpia
-    if (!$hay('equipos', 'id') && preg_match('/CREATE TABLE IF NOT EXISTS equipos .*?;/s', (string) file_get_contents(dirname(__DIR__) . '/schema.sql'), $m)) {
-        bd()->exec($m[0]);
+    foreach (['equipos', 'contratos'] as $t) {
+        if (!$hay($t, 'id') && preg_match("/CREATE TABLE IF NOT EXISTS $t .*?;/s", (string) file_get_contents(dirname(__DIR__) . '/schema.sql'), $m)) {
+            bd()->exec($m[0]);
+        }
     }
 }
