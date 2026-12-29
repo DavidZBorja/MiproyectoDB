@@ -3,9 +3,9 @@
 declare(strict_types=1);
 require __DIR__ . '/includes/panel.php';
 
-$menu = ['hoy' => 'Hoy', 'registros' => 'Registros', 'fotos' => 'Fotos', 'solicitudes' => 'Incidencias'];
+$menu = ['hoy' => 'Hoy', 'registros' => 'Registros', 'extra' => 'Horas extra', 'vacaciones' => 'Vacaciones', 'fotos' => 'Fotos', 'solicitudes' => 'Incidencias'];
 if ($ADMIN) {
-    $menu += ['empleados' => 'Empleados'] + ($EMP && $EMP['kiosco'] ? ['kioscos' => 'Kioscos'] : []) + ['usuarios' => 'Usuarios', 'empresa' => 'Empresa', 'bitacora' => 'Bitácora'];
+    $menu += ['empleados' => 'Empleados', 'horarios' => 'Horarios'] + ($EMP && $EMP['kiosco'] ? ['kioscos' => 'Kioscos'] : []) + ['usuarios' => 'Usuarios', 'empresa' => 'Empresa', 'bitacora' => 'Bitácora'];
 }
 $menu = $EMP ? $menu : [];
 if ($U['rol'] === 'general') {
@@ -36,6 +36,7 @@ ob_start();
 require __DIR__ . '/paginas/' . $p . '.php';
 $contenido = ob_get_clean();
 $pendientes = $EMP ? (int) consulta("SELECT COUNT(*) FROM solicitudes s JOIN empleados e ON e.id = s.empleado_id WHERE s.empresa_id = ? AND s.estado = 'pendiente'" . ($AREA === '' ? '' : ' AND e.area = ?'), $AREA === '' ? [$EMP['id']] : [$EMP['id'], $AREA])->fetchColumn() : 0;
+$porAprobar = $EMP ? (int) consulta("SELECT COUNT(*) FROM vacaciones v JOIN empleados e ON e.id = v.empleado_id WHERE v.empresa_id = ? AND v.estado = 'pendiente'" . ($AREA === '' ? '' : ' AND e.area = ?'), $AREA === '' ? [$EMP['id']] : [$EMP['id'], $AREA])->fetchColumn() : 0;
 $renovar = $U['rol'] === 'general' ? por_renovar() : 0;
 $vigencia = '';
 if (in_array($p, ['hoy', 'empresas'], true)) {
@@ -44,7 +45,7 @@ if (in_array($p, ['hoy', 'empresas'], true)) {
 cabeza($titulo, '', '', $EMP); ?>
 <header class="barra">
   <?= marca_html($EMP) ?>
-  <nav aria-label="Secciones"><?php foreach ($menu as $k => $t): ?><a href="/?p=<?= $k ?>"<?= $k === $p ? ' aria-current="page"' : '' ?>><?= e($t) ?><?= $k === 'solicitudes' && $pendientes ? ' <b class="num">' . $pendientes . '</b>' : '' ?><?= $k === 'contratos' && $renovar ? ' <b class="num">' . $renovar . '</b>' : '' ?></a><?php endforeach; ?></nav>
+  <nav aria-label="Secciones"><?php foreach ($menu as $k => $t): ?><a href="/?p=<?= $k ?>"<?= $k === $p ? ' aria-current="page"' : '' ?>><?= e($t) ?><?= $k === 'solicitudes' && $pendientes ? ' <b class="num">' . $pendientes . '</b>' : '' ?><?= $k === 'vacaciones' && $porAprobar ? ' <b class="num">' . $porAprobar . '</b>' : '' ?><?= $k === 'contratos' && $renovar ? ' <b class="num">' . $renovar . '</b>' : '' ?></a><?php endforeach; ?></nav>
   <div class="yo"><a href="/?p=cuenta"><?= e($U['nombre'] ?: $U['usuario']) ?></a>
   <form method="post" action="/logout.php" class="enlinea"><?= token() ?><button class="suave">Salir</button></form></div>
 </header>

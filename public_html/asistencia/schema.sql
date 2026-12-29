@@ -58,6 +58,8 @@ CREATE TABLE IF NOT EXISTS empleados (
   -- Cuándo aceptó el uso de foto y ubicación
   acepto DATETIME NULL,
   correo VARCHAR(190) NOT NULL DEFAULT '',
+  -- Para la antigüedad y las vacaciones
+  ingreso DATE NULL,
   creado DATETIME NOT NULL,
   UNIQUE KEY numero (empresa_id, numero),
   FOREIGN KEY (empresa_id) REFERENCES empresas (id)
@@ -132,6 +134,59 @@ CREATE TABLE IF NOT EXISTS solicitudes (
   resuelta DATETIME NULL,
   resuelta_por INT UNSIGNED NULL,
   KEY empresa (empresa_id, estado),
+  FOREIGN KEY (empresa_id) REFERENCES empresas (id),
+  FOREIGN KEY (empleado_id) REFERENCES empleados (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Al cambiar las horas se crea otra versión, así los días pasados conservan su horario
+CREATE TABLE IF NOT EXISTS horarios (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id INT UNSIGNED NOT NULL,
+  nombre VARCHAR(60) NOT NULL,
+  -- {"1":["09:00","18:00"]}, 1 es lunes
+  dias VARCHAR(400) NOT NULL,
+  tolerancia SMALLINT UNSIGNED NOT NULL DEFAULT 10,
+  comida SMALLINT UNSIGNED NOT NULL DEFAULT 60,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  FOREIGN KEY (empresa_id) REFERENCES empresas (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- horario_id NULL: sin horario desde esa fecha
+CREATE TABLE IF NOT EXISTS asignaciones (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id INT UNSIGNED NOT NULL,
+  empleado_id INT UNSIGNED NOT NULL,
+  horario_id INT UNSIGNED NULL,
+  desde DATE NOT NULL,
+  UNIQUE KEY empleado (empleado_id, desde),
+  FOREIGN KEY (empresa_id) REFERENCES empresas (id),
+  FOREIGN KEY (empleado_id) REFERENCES empleados (id),
+  FOREIGN KEY (horario_id) REFERENCES horarios (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS festivos (
+  empresa_id INT UNSIGNED NOT NULL,
+  fecha DATE NOT NULL,
+  nombre VARCHAR(80) NOT NULL,
+  PRIMARY KEY (empresa_id, fecha),
+  FOREIGN KEY (empresa_id) REFERENCES empresas (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS vacaciones (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id INT UNSIGNED NOT NULL,
+  empleado_id INT UNSIGNED NOT NULL,
+  desde DATE NOT NULL,
+  hasta DATE NOT NULL,
+  dias SMALLINT UNSIGNED NOT NULL,
+  nota VARCHAR(300) NOT NULL DEFAULT '',
+  estado ENUM('pendiente','aprobada','rechazada','cancelada') NOT NULL DEFAULT 'pendiente',
+  respuesta VARCHAR(300) NOT NULL DEFAULT '',
+  creada DATETIME NOT NULL,
+  resuelta DATETIME NULL,
+  resuelta_por INT UNSIGNED NULL,
+  KEY empresa (empresa_id, estado),
+  KEY empleado (empleado_id, desde),
   FOREIGN KEY (empresa_id) REFERENCES empresas (id),
   FOREIGN KEY (empleado_id) REFERENCES empleados (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

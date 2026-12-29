@@ -53,6 +53,14 @@ if ($post) {
     } elseif ($accion === 'aceptar') {
         consulta('UPDATE empleados SET acepto = UTC_TIMESTAMP() WHERE id = ? AND acepto IS NULL', [$yo['id']]);
         bitacora((int) $EMP['id'], 'empleado ' . $yo['numero'], 'Aceptó el uso de foto y ubicación al checar');
+    } elseif ($accion === 'vacaciones') {
+        $d = texto($_POST, 'desde', 10);
+        $n = (int) consulta("SELECT COUNT(*) FROM vacaciones WHERE empleado_id = ? AND estado = 'pendiente'", [$yo['id']])->fetchColumn();
+        $error = $d < $hoy || $d > sumar_dias($hoy, 400) ? 'Elige fechas a partir de hoy.' : ($n >= 5 ? 'Ya tienes 5 solicitudes pendientes. Espera a que las respondan.' : guardar_vacaciones($EMP, $yo, $d, texto($_POST, 'hasta', 10), texto($_POST, 'nota', 300), 'pendiente'));
+        avisar($error ?: 'Vacaciones solicitadas. Aquí mismo verás la respuesta.', $error ? 'mal' : 'ok');
+    } elseif ($accion === 'retirar') {
+        consulta("UPDATE vacaciones SET estado = 'cancelada', resuelta = UTC_TIMESTAMP() WHERE id = ? AND empleado_id = ? AND estado = 'pendiente'", [(int) texto($_POST, 'id', 10), $yo['id']]);
+        avisar('Solicitud retirada.');
     } elseif ($accion === 'pedir' || $accion === 'incidencia') {
         $tipo = $accion === 'pedir' ? 'correccion' : texto($_POST, 'tipo', 20);
         $f = texto($_POST, 'fecha', 10);
@@ -70,16 +78,24 @@ if ($post) {
     ir($aqui);
 }
 $mes = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', texto($_GET, 'mes', 7)) ? $_GET['mes'] : substr($hoy, 0, 7);
-$ts = [];
-foreach (jornadas($EMP, [$yo], $mes . '-01', date('Y-m-t', strtotime($mes . '-01'))) as $x) {
-    $ts = array_reverse($x);
+$ts = $faltas = [];
+$reglas = reglas($EMP, (int) $yo['id']);
+foreach (asistencia($EMP, [$yo], $mes . '-01', date('Y-m-t', strtotime($mes . '-01')), $reglas) as $x) {
+    $ts = array_reverse($x['turnos']);
+    $faltas = $x['faltas'];
 }
+$in = [];
+foreach (consulta("SELECT tipo, fecha, estado FROM solicitudes WHERE empleado_id = ? AND estado = 'aceptada'", [$yo['id']]) as $s) {
+    $in[$s['fecha']][] = $s;
+}
+$saldo = saldo_vacaciones($yo, $hoy);
+$vs = consulta('SELECT * FROM vacaciones WHERE empleado_id = ? ORDER BY id DESC LIMIT 10', [$yo['id']])->fetchAll();
 $ss = consulta('SELECT * FROM solicitudes WHERE empleado_id = ? ORDER BY id DESC LIMIT 20', [$yo['id']])->fetchAll();
 $u = ultima_checada((int) $yo['id']);
 // Turno de hoy, o el de anoche si sigue abierto
 $dia = null;
-foreach (jornadas($EMP, [$yo], sumar_dias($hoy, -1), $hoy) as $x) {
-    $f = end($x);
+foreach (asistencia($EMP, [$yo], sumar_dias($hoy, -1), $hoy, $reglas) as $x) {
+    $f = end($x['turnos']);
     $dia = $f && ($f['fecha'] === $hoy || in_array($f['estado'], ['Trabajando', 'En comida'], true)) ? $f : null;
 }
 $hora = static fn (?int $m): string => $m === null ? '—' : local($m, $z, 'H:i');
@@ -98,10 +114,14 @@ $situacion = match ($dia['estado'] ?? '') {
     '' => 'Todavía no registras tu entrada de hoy.',
     default => $dia['min'] === null ? 'Tu registro de hoy está incompleto.' : 'Terminaste a las ' . $hora($dia['salida']) . '. Trabajaste ' . hm($dia['min']) . ' horas.',
 };
+$fd = $dia['fecha'] ?? $hoy;
+$horario = horario_de($reglas, (int) $yo['id'], $fd);
+$porque = descansa($reglas, (int) $yo['id'], $fd);
+$miHorario = $porque ? ['Vacaciones' => 'Hoy estás de vacaciones.', 'Festivo' => 'Hoy es día festivo: ' . festivo($reglas, $fd) . '.', 'Descanso' => 'Hoy es tu día de descanso.'][$porque] : ($horario ? 'Tu horario: ' . implode(' a ', $horario['dias'][(int) date('N', strtotime($fd))]) . '.' : '');
 cabeza('Mi asistencia', 'app', $codigo, $EMP); ?>
 <header class="barra"><?= marca_html($EMP) ?><div class="yo"><?= e($yo['nombre']) ?><?= boton('salir', 'Salir') ?></div></header>
 <main class="panel angosto"><h1>Mi asistencia</h1><?php avisos(); ?>
-<section class="caja"><h2>Mi día · <?= e(date('d/m/Y', strtotime($dia['fecha'] ?? $hoy))) ?></h2><div class="pasos"><?php foreach ($pasos as [$n, $h]): ?><div<?= $h === '—' ? '' : ' class="hecho"' ?>><span><?= e($n) ?></span><b><?= e($h) ?></b></div><?php endforeach; ?></div><p><?= e($situacion) ?></p></section>
+<section class="caja"><h2>Mi día · <?= e(date('d/m/Y', strtotime($dia['fecha'] ?? $hoy))) ?></h2><?php if ($miHorario !== ''): ?><p><?= e($miHorario) ?><?= $dia ? chips_horario($dia, $in[$fd] ?? []) : '' ?></p><?php endif; ?><div class="pasos"><?php foreach ($pasos as [$n, $h]): ?><div<?= $h === '—' ? '' : ' class="hecho"' ?>><span><?= e($n) ?></span><b><?= e($h) ?></b></div><?php endforeach; ?></div><p><?= e($situacion) ?></p></section>
 <section class="caja" id="instalar" hidden><h2>Instala la app</h2><p id="instalar-texto">Ábrela directo desde tu pantalla de inicio, sin buscar el enlace.</p><button type="button" id="instalar-boton" hidden>Instalar</button></section>
 <?php if ($puede && !$yo['acepto']): ?><section class="caja"><h2>Antes de empezar</h2>
 <p>Al registrar tu asistencia, <b><?= e($EMP['razon_social'] ?: $EMP['nombre']) ?></b> guardará:</p>
@@ -126,8 +146,12 @@ cabeza('Mi asistencia', 'app', $codigo, $EMP); ?>
 <h2>Mis registros</h2>
 <form class="filtros"><input type="hidden" name="e" value="<?= e($codigo) ?>"><?= campo('mes', 'Mes', $mes, 'type="month"') ?><button>Ver</button></form>
 <?php if (!$ts): ?><p class="vacio">No hay registros en este mes.</p><?php else: ?>
-<p>Total: <b><?= hm(array_sum(array_column($ts, 'min'))) ?></b> horas, <?= hm(array_sum(array_column($ts, 'extra'))) ?> sobre tu jornada diaria.</p>
-<div class="tabla"><table><thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Comida</th><th>Horas</th><th>Estado</th></tr></thead><tbody><?php foreach ($ts as $t): ?><tr><td><?= e(date('d/m/Y', strtotime($t['fecha']))) ?></td><td><?= $t['entrada'] ? e(local($t['entrada'], $z, 'H:i')) : '—' ?></td><td><?= $t['salida'] ? e(local($t['salida'], $z, 'H:i')) : '—' ?></td><td class="junto"><?= e(comidas($t, $z)) ?></td><td><?= hm($t['min']) ?></td><td><?= etiqueta_estado($t['estado']) ?><?= $t['corregida'] ? ' <span class="et gris">Corregida</span>' : '' ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
+<p>Total: <b><?= hm(array_sum(array_column($ts, 'min'))) ?></b> horas, <?= hm(array_sum(array_column($ts, 'extra'))) ?> sobre tu jornada diaria.<?php if ($faltas): ?> Faltas: <b><?= count($faltas) ?></b> (<?= e(implode(', ', array_map(static fn (string $f): string => date('d/m', strtotime($f)) . (justificada($in[$f] ?? [], 'falta') ? ' justificada' : ''), $faltas))) ?>).<?php endif; ?></p>
+<div class="tabla"><table><thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Comida</th><th>Horas</th><th>Estado</th></tr></thead><tbody><?php foreach ($ts as $t): ?><tr><td><?= e(date('d/m/Y', strtotime($t['fecha']))) ?></td><td><?= $t['entrada'] ? e(local($t['entrada'], $z, 'H:i')) : '—' ?></td><td><?= $t['salida'] ? e(local($t['salida'], $z, 'H:i')) : '—' ?></td><td class="junto"><?= e(comidas($t, $z)) ?></td><td><?= hm($t['min']) ?></td><td><?= etiqueta_estado($t['estado']) ?><?= $t['corregida'] ? ' <span class="et gris">Corregida</span>' : '' ?><?= chips_horario($t, $in[$t['fecha']] ?? []) ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
+<h2>Mis vacaciones</h2>
+<section class="caja"><?php if ($saldo): ?><p><?= $saldo['anos'] ? 'Te quedan <b>' . $saldo['saldo'] . '</b> de ' . $saldo['derecho'] . ' días de tu último año cumplido.' : 'El ' . date('d/m/Y', strtotime($saldo['proximo'])) . ' cumples un año y te tocan ' . $saldo['siguiente'] . ' días.' ?></p><?php endif; ?>
+<?php foreach ($vs as $v): ?><p><?= chip_vacaciones($v['estado']) ?> <?= e(periodo($v)) ?><?= $v['respuesta'] !== '' ? '. ' . e($v['respuesta']) : '' ?> <?= $v['estado'] === 'pendiente' ? boton('retirar', 'Retirar', ['id' => $v['id']], '¿Retirar esta solicitud?') : '' ?></p><?php endforeach; ?>
+<details><summary>Pedir vacaciones</summary><form method="post" class="ficha"><?= token() ?><input type="hidden" name="accion" value="vacaciones"><?= campo('desde', 'Primer día', '', 'type="date" required min="' . $hoy . '"') . campo('hasta', 'Último día', '', 'type="date" required min="' . $hoy . '"') . campo('nota', 'Comentario (opcional)', '', 'maxlength="300"') ?><button>Pedir vacaciones</button></form></details></section>
 <h2>Pedir una corrección</h2>
 <form method="post" class="ficha caja"><?= token() ?><input type="hidden" name="accion" value="pedir"><?= campo('fecha', 'Día por corregir', $hoy, 'type="date" required max="' . $hoy . '" min="' . sumar_dias($hoy, -60) . '"') ?><label>¿Qué hay que corregir?<textarea name="detalle" rows="3" required minlength="10" maxlength="500" placeholder="Olvidé checar mi salida, fue a las 18:05"></textarea></label><button>Enviar solicitud</button></form>
 <?php if ($ss): ?><h2>Mis incidencias y solicitudes</h2><?php endif; ?>

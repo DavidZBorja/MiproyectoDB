@@ -37,13 +37,17 @@ function migrar(): void
         bd()->exec("ALTER TABLE usuarios MODIFY rol ENUM('general','admin','rh') NOT NULL");
     }
     // Las tablas nuevas se crean con el mismo esquema de una instalación limpia
-    foreach (['equipos', 'contratos'] as $t) {
-        if (!$hay($t, 'id') && preg_match("/CREATE TABLE IF NOT EXISTS $t .*?;/s", (string) file_get_contents(dirname(__DIR__) . '/schema.sql'), $m)) {
+    foreach (['equipos', 'contratos', 'horarios', 'asignaciones', 'festivos', 'vacaciones'] as $t) {
+        if (!$hay($t, 'empresa_id') && !$hay($t, 'empleado_id') && preg_match("/CREATE TABLE IF NOT EXISTS $t .*?;/s", (string) file_get_contents(dirname(__DIR__) . '/schema.sql'), $m)) {
             bd()->exec($m[0]);
         }
     }
     // Versión 5: la licencia anual y el soporte mensual se renuevan por separado
     if (!$hay('contratos', 'cerrado')) {
         bd()->exec('ALTER TABLE contratos ADD cerrado TINYINT NOT NULL DEFAULT 0 AFTER creado');
+    }
+    // Versión 6: horarios, retardos y vacaciones
+    if (!$hay('empleados', 'ingreso')) {
+        bd()->exec('ALTER TABLE empleados ADD ingreso DATE NULL AFTER correo');
     }
 }

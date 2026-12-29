@@ -21,13 +21,15 @@ if (($_GET['tipo'] ?? '') === 'respaldo') {
         }
     };
     enviar_xlsx('respaldo-' . $EMP['codigo'] . '-' . local(time(), $z, 'Y-m-d') . '.xlsx', [
-        'Empleados' => $hoja(['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada (min)', 'Activo', 'Alta', 'Baja', 'Correo'], 'SELECT * FROM empleados WHERE empresa_id = ? ORDER BY numero',
-            static fn (array $r): array => [(int) $r['numero'], $r['nombre'], $r['curp'], $r['puesto'], $r['area'], MODALIDADES[$r['modalidad']], (int) $r['jornada_min'], $r['activo'] ? 'Sí' : 'No', local($r['creado'], $z), $r['baja'] ? local($r['baja'], $z) : '', $r['correo']]),
+        'Empleados' => $hoja(['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada (min)', 'Activo', 'Alta', 'Baja', 'Correo', 'Ingreso'], 'SELECT * FROM empleados WHERE empresa_id = ? ORDER BY numero',
+            static fn (array $r): array => [(int) $r['numero'], $r['nombre'], $r['curp'], $r['puesto'], $r['area'], MODALIDADES[$r['modalidad']], (int) $r['jornada_min'], $r['activo'] ? 'Sí' : 'No', local($r['creado'], $z), $r['baja'] ? local($r['baja'], $z) : '', $r['correo'], $r['ingreso'] ?? '']),
         'Checadas' => $hoja(['Folio', 'Número', 'Nombre', 'Tipo', 'Momento', 'Origen', 'Motivo', 'Registró', 'IP', 'Anulada', 'Anuló', 'Motivo de anulación', 'Latitud', 'Longitud', 'Precisión (m)', 'Con foto', 'Falla (usó PIN)'],
             'SELECT c.*, e.numero, e.nombre, u.usuario, a.usuario AS anulo FROM checadas c JOIN empleados e ON e.id = c.empleado_id LEFT JOIN usuarios u ON u.id = c.usuario_id LEFT JOIN usuarios a ON a.id = c.anulada_por WHERE c.empresa_id = ? ORDER BY c.id',
             static fn (array $r): array => [(int) $r['id'], (int) $r['numero'], $r['nombre'], TIPOS[$r['tipo']], local($r['momento'], $z, 'Y-m-d H:i:s'), ORIGENES[$r['origen']], $r['motivo'], $r['usuario'] ?? '', $r['ip'], $r['anulada'] ? local($r['anulada'], $z, 'Y-m-d H:i:s') : '', $r['anulo'] ?? '', $r['anulada_motivo'], $r['lat'] ?? '', $r['lng'] ?? '', $r['precision_m'] === null ? '' : (int) $r['precision_m'], $r['foto'] ? 'Sí' : 'No', $r['falla']]),
         'Incidencias' => $hoja(['Fecha', 'Número', 'Nombre', 'Tipo', 'Detalle', 'Estado', 'Respuesta', 'Enviada'], 'SELECT s.*, e.numero, e.nombre FROM solicitudes s JOIN empleados e ON e.id = s.empleado_id WHERE s.empresa_id = ? ORDER BY s.id',
             static fn (array $r): array => [$r['fecha'], (int) $r['numero'], $r['nombre'], tipo_solicitud($r), $r['detalle'], strip_tags(estado_solicitud($r)), $r['respuesta'], local($r['creada'], $z)]),
+        'Vacaciones' => $hoja(['Número', 'Nombre', 'Desde', 'Hasta', 'Días', 'Estado', 'Nota', 'Respuesta', 'Pedida'], 'SELECT v.*, e.numero, e.nombre FROM vacaciones v JOIN empleados e ON e.id = v.empleado_id WHERE v.empresa_id = ? ORDER BY v.id',
+            static fn (array $r): array => [(int) $r['numero'], $r['nombre'], $r['desde'], $r['hasta'], (int) $r['dias'], PERMISOS[$r['estado']], $r['nota'], $r['respuesta'], local($r['creada'], $z)]),
         'Bitácora' => $hoja(['Fecha', 'Usuario', 'Acción', 'Motivo', 'IP'], 'SELECT * FROM bitacora WHERE empresa_id = ? ORDER BY id',
             static fn (array $r): array => [local($r['momento'], $z, 'Y-m-d H:i:s'), $r['usuario'], $r['accion'], $r['motivo'], $r['ip']]),
     ]);
@@ -36,11 +38,11 @@ if (($_GET['tipo'] ?? '') === 'plantilla') {
     if (!$ADMIN) {
         ir('/');
     }
-    $cabeza = ['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada', 'Correo'];
+    $cabeza = ['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada', 'Correo', 'Ingreso', 'Horario'];
     enviar_xlsx('plantilla-empleados.xlsx', [
         'Empleados' => [$cabeza],
-        'Ejemplo' => [$cabeza, [101, 'María Ejemplo Pérez', 'XEXX010101MNEXXXA4', 'Cajera', 'Ventas', 'presencial', 8, 'maria@tuempresa.com'], [102, 'Juan Ejemplo Ruiz', '', 'Analista', 'Sistemas', 'teletrabajo', 7.5, '']],
-        'Instrucciones' => [['Columna', 'Qué escribir'], ['Número', 'Obligatorio. Número de empleado, sin repetir.'], ['Nombre', 'Obligatorio. Nombre completo.'], ['CURP', 'Opcional. 18 caracteres.'], ['Puesto', 'Opcional.'], ['Área', 'Opcional. Escríbela siempre igual: sirve para asignar a un responsable solo su área.'], ['Modalidad', 'presencial, teletrabajo o mixta. Vacío: presencial.'], ['Jornada', 'Horas por día, de 1 a 12. Vacío: 8.'], ['Correo', 'Opcional. Correo institucional.'], ['', 'Llena solo la hoja Empleados: es la única que se importa.']],
+        'Ejemplo' => [$cabeza, [101, 'María Ejemplo Pérez', 'XEXX010101MNEXXXA4', 'Cajera', 'Ventas', 'presencial', 8, 'maria@tuempresa.com', '15/03/2024', ''], [102, 'Juan Ejemplo Ruiz', '', 'Analista', 'Sistemas', 'teletrabajo', 7.5, '', '', '']],
+        'Instrucciones' => [['Columna', 'Qué escribir'], ['Número', 'Obligatorio. Número de empleado, sin repetir.'], ['Nombre', 'Obligatorio. Nombre completo.'], ['CURP', 'Opcional. 18 caracteres.'], ['Puesto', 'Opcional.'], ['Área', 'Opcional. Escríbela siempre igual: sirve para asignar a un responsable solo su área.'], ['Modalidad', 'presencial, teletrabajo o mixta. Vacío: presencial.'], ['Jornada', 'Horas por día, de 1 a 12. Vacío: 8.'], ['Correo', 'Opcional. Correo institucional.'], ['Ingreso', 'Opcional. Fecha de ingreso, como 15/03/2024. Sirve para las vacaciones.'], ['Horario', 'Opcional. Nombre de un horario que ya creaste en Horarios.'], ['', 'Llena solo la hoja Empleados: es la única que se importa.']],
     ]);
 }
 [$desde, $hasta] = rango();
@@ -49,11 +51,27 @@ $id = (int) texto($_GET, 'id', 10);
 $lista = $id ? [empleado($id)] : empleados(false);
 anotar("Descargó registros del $desde al $hasta");
 session_write_close();
-$resumen = [['Número', 'Nombre', 'Días con registro', 'Horas ordinarias', 'Horas extraordinarias', 'Registros por revisar']];
-$detalle = (static function () use ($EMP, $AREA, $z, $lista, $desde, $hasta, &$resumen): Generator {
-    yield ['Empresa', 'Razón social', 'Registro patronal', 'Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Fecha', 'Entrada', 'Salida', 'Salida y regreso de comida', 'Comida (min)', 'Horas trabajadas', 'Horas ordinarias', 'Horas extraordinarias', 'Estado', 'Corregida'];
-    foreach (jornadas($EMP, $lista, $desde, $hasta) as $emp => $ts) {
-        $ord = $ext = $rev = 0;
+$resumen = [['Número', 'Nombre', 'Días con registro', 'Horas ordinarias', 'Horas extraordinarias', 'Registros por revisar', 'Retardos', 'Retardos justificados', 'Minutos de retardo', 'Faltas', 'Faltas justificadas']];
+$semanal = [['Semana del', 'Número', 'Nombre', 'Horas trabajadas', 'Ordinarias', 'Extra al doble', 'Extra al triple', 'Avisos']];
+$faltas = [['Fecha', 'Número', 'Nombre', 'Justificada']];
+$inc = incidencias($desde, $hasta);
+// Las horas extra se cuentan por semana completa, de lunes a domingo
+[$ini, $fin] = [lunes($desde), sumar_dias(lunes($hasta), 6)];
+$detalle = (static function () use ($EMP, $AREA, $z, $lista, $desde, $hasta, $ini, $fin, $inc, &$resumen, &$semanal, &$faltas): Generator {
+    yield ['Empresa', 'Razón social', 'Registro patronal', 'Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Fecha', 'Entrada', 'Salida', 'Salida y regreso de comida', 'Comida (min)', 'Horas trabajadas', 'Horas ordinarias', 'Horas extraordinarias', 'Estado', 'Corregida', 'Retardo (min)', 'Salió antes (min)', 'Comida de más (min)'];
+    $reglas = reglas($EMP);
+    foreach (jornadas($EMP, $lista, $ini, $fin) as $emp => $todos) {
+        foreach (semanas($todos) as $l => $s) {
+            $semanal[] = [$l, (int) $emp['numero'], $emp['nombre'], round($s['total'] / 60, 2), round($s['ord'] / 60, 2), round($s['doble'] / 60, 2), round($s['triple'] / 60, 2), implode('. ', $s['avisos'])];
+        }
+        ['turnos' => $ts, 'faltas' => $fs] = evaluar($emp, array_values(array_filter($todos, static fn (array $t): bool => $t['fecha'] >= $desde && $t['fecha'] <= $hasta)), $reglas, $z, $desde, $hasta);
+        $mias = $inc[$emp['id']] ?? [];
+        $fj = 0;
+        foreach ($fs as $f) {
+            $fj += (int) ($j = justificada($mias[$f] ?? [], 'falta'));
+            $faltas[] = [$f, (int) $emp['numero'], $emp['nombre'], $j ? 'Sí' : 'No'];
+        }
+        $ord = $ext = $rev = $ret = $rj = $rm = 0;
         foreach ($ts as $t) {
             $h = static fn (?int $m): string => $m === null ? '' : local($m, $z, 'Y-m-d H:i:s');
             $ord += $t['ord'];
@@ -61,16 +79,25 @@ $detalle = (static function () use ($EMP, $AREA, $z, $lista, $desde, $hasta, &$r
             $rev += (int) in_array($t['estado'], ['Falta salida', 'Falta entrada', 'Revisar comida'], true);
             yield [$EMP['nombre'], $EMP['razon_social'], $EMP['registro_patronal'], (int) $emp['numero'], $emp['nombre'], $AREA === '' ? $emp['curp'] : '', $emp['puesto'], $emp['area'], MODALIDADES[$emp['modalidad']], $t['fecha'], $h($t['entrada']), $h($t['salida']),
                 implode(', ', array_map(static fn (array $d): string => local($d[0], $z, 'H:i') . '-' . local($d[1], $z, 'H:i'), $t['descansos'])), $t['descanso_min'],
-                $t['min'] === null ? '' : round($t['min'] / 60, 2), round($t['ord'] / 60, 2), round($t['extra'] / 60, 2), $t['estado'], $t['corregida'] ? 'Sí' : 'No'];
+                $t['min'] === null ? '' : round($t['min'] / 60, 2), round($t['ord'] / 60, 2), round($t['extra'] / 60, 2), $t['estado'], $t['corregida'] ? 'Sí' : 'No', $t['retardo'], $t['antes'], $t['comida_de_mas']];
+            if ($t['retardo']) {
+                $ret++;
+                $rm += $t['retardo'];
+                $rj += (int) justificada($mias[$t['fecha']] ?? [], 'retardo', 'aviso_retardo');
+            }
         }
-        if ($ts) {
-            $resumen[] = [(int) $emp['numero'], $emp['nombre'], count(array_unique(array_column($ts, 'fecha'))), round($ord / 60, 2), round($ext / 60, 2), $rev];
+        if ($ts || $fs) {
+            $resumen[] = [(int) $emp['numero'], $emp['nombre'], count(array_unique(array_column($ts, 'fecha'))), round($ord / 60, 2), round($ext / 60, 2), $rev, $ret, $rj, $rm, count($fs), $fj];
         }
     }
 })();
 // El resumen se llena mientras se escribe el detalle
 enviar_xlsx("asistencia-{$EMP['codigo']}-$desde-a-$hasta.xlsx", ['Detalle' => $detalle, 'Resumen' => (static function () use (&$resumen): Generator {
     yield from $resumen;
+})(), 'Semanas' => (static function () use (&$semanal): Generator {
+    yield from $semanal;
+})(), 'Faltas' => (static function () use (&$faltas): Generator {
+    yield from $faltas;
 })(), 'Incidencias' => (static function () use ($lista, $desde, $hasta): Generator {
     yield ['Fecha', 'Número', 'Nombre', 'Incidencia', 'Detalle', 'Estado', 'Respuesta'];
     $in = incidencias($desde, $hasta);

@@ -26,6 +26,7 @@ const MODALIDADES = ['presencial' => 'Presencial', 'teletrabajo' => 'Teletrabajo
 const ROLES = ['general' => 'Administrador general', 'admin' => 'Administrador', 'rh' => 'Responsable de RH y Nómina'];
 
 require_once __DIR__ . '/jornada.php';
+require_once __DIR__ . '/horario.php';
 
 function cfg(string $clave): mixed
 {
