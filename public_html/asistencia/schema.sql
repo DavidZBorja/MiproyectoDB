@@ -1,0 +1,118 @@
+-- Control de asistencia · estructura (MySQL 5.7+ / MariaDB 10.4+). La crea instalar.php.
+-- Todas las horas se guardan en UTC y se muestran en la zona horaria de cada empresa.
+
+CREATE TABLE IF NOT EXISTS empresas (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  codigo VARCHAR(30) NOT NULL UNIQUE,
+  nombre VARCHAR(120) NOT NULL,
+  razon_social VARCHAR(200) NOT NULL DEFAULT '',
+  registro_patronal VARCHAR(20) NOT NULL DEFAULT '',
+  zona VARCHAR(40) NOT NULL DEFAULT 'America/Mexico_City',
+  max_empleados SMALLINT UNSIGNED NOT NULL DEFAULT 100,
+  activa TINYINT(1) NOT NULL DEFAULT 1,
+  creada DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- empresa_id NULL: administrador general (BoranOS.py)
+CREATE TABLE IF NOT EXISTS usuarios (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id INT UNSIGNED NULL,
+  usuario VARCHAR(60) NOT NULL UNIQUE,
+  nombre VARCHAR(120) NOT NULL,
+  clave_hash VARCHAR(255) NOT NULL,
+  rol ENUM('general','admin','supervisor') NOT NULL,
+  area VARCHAR(80) NOT NULL DEFAULT '',
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  cambiar_clave TINYINT(1) NOT NULL DEFAULT 0,
+  -- Cambia con la contraseña: cierra las demás sesiones abiertas
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  FOREIGN KEY (empresa_id) REFERENCES empresas (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS empleados (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id INT UNSIGNED NOT NULL,
+  numero INT UNSIGNED NOT NULL,
+  nombre VARCHAR(160) NOT NULL,
+  curp VARCHAR(18) NOT NULL DEFAULT '',
+  puesto VARCHAR(100) NOT NULL DEFAULT '',
+  area VARCHAR(80) NOT NULL DEFAULT '',
+  modalidad ENUM('presencial','teletrabajo','mixta') NOT NULL DEFAULT 'presencial',
+  jornada_min SMALLINT UNSIGNED NOT NULL DEFAULT 480,
+  pin_hash VARCHAR(255) NOT NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  baja DATETIME NULL,
+  creado DATETIME NOT NULL,
+  UNIQUE KEY numero (empresa_id, numero),
+  FOREIGN KEY (empresa_id) REFERENCES empresas (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS kioscos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id INT UNSIGNED NOT NULL,
+  nombre VARCHAR(80) NOT NULL,
+  codigo_hash CHAR(64) NULL,
+  codigo_vence DATETIME NULL,
+  token_hash CHAR(64) NULL UNIQUE,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  ultimo_uso DATETIME NULL,
+  KEY codigo (codigo_hash),
+  FOREIGN KEY (empresa_id) REFERENCES empresas (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Una checada nunca se edita ni se borra: se anula y, si hace falta, se agrega otra
+CREATE TABLE IF NOT EXISTS checadas (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id INT UNSIGNED NOT NULL,
+  empleado_id INT UNSIGNED NOT NULL,
+  tipo ENUM('entrada','descanso_inicio','descanso_fin','salida') NOT NULL,
+  momento DATETIME NOT NULL,
+  origen ENUM('kiosco','teletrabajo','correccion') NOT NULL,
+  kiosco_id INT UNSIGNED NULL,
+  usuario_id INT UNSIGNED NULL,
+  motivo VARCHAR(255) NOT NULL DEFAULT '',
+  ip VARCHAR(45) NOT NULL DEFAULT '',
+  registrada DATETIME NOT NULL,
+  anulada DATETIME NULL,
+  anulada_por INT UNSIGNED NULL,
+  anulada_motivo VARCHAR(255) NOT NULL DEFAULT '',
+  KEY empleado (empleado_id, momento),
+  KEY empresa (empresa_id, momento),
+  FOREIGN KEY (empresa_id) REFERENCES empresas (id),
+  FOREIGN KEY (empleado_id) REFERENCES empleados (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS solicitudes (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id INT UNSIGNED NOT NULL,
+  empleado_id INT UNSIGNED NOT NULL,
+  fecha DATE NOT NULL,
+  detalle VARCHAR(500) NOT NULL,
+  estado ENUM('pendiente','aceptada','rechazada') NOT NULL DEFAULT 'pendiente',
+  respuesta VARCHAR(500) NOT NULL DEFAULT '',
+  creada DATETIME NOT NULL,
+  resuelta DATETIME NULL,
+  resuelta_por INT UNSIGNED NULL,
+  KEY empresa (empresa_id, estado),
+  FOREIGN KEY (empresa_id) REFERENCES empresas (id),
+  FOREIGN KEY (empleado_id) REFERENCES empleados (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS bitacora (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id INT UNSIGNED NULL,
+  usuario VARCHAR(60) NOT NULL,
+  accion VARCHAR(255) NOT NULL,
+  motivo VARCHAR(255) NOT NULL DEFAULT '',
+  ip VARCHAR(45) NOT NULL DEFAULT '',
+  momento DATETIME NOT NULL,
+  KEY empresa (empresa_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS intentos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  clave CHAR(64) NOT NULL,
+  momento INT UNSIGNED NOT NULL,
+  KEY clave (clave, momento),
+  KEY momento (momento)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

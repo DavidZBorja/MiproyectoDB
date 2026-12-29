@@ -1,0 +1,69 @@
+<?php
+/** Contexto del panel: usuario ($U), empresa ($EMP), permisos y consultas compartidas. */
+declare(strict_types=1);
+require __DIR__ . '/inicio.php';
+require __DIR__ . '/plantilla.php';
+iniciar_sesion();
+
+$U = empty($_SESSION['uid']) ? false : consulta('SELECT u.*, e.activa FROM usuarios u LEFT JOIN empresas e ON e.id = u.empresa_id WHERE u.id = ? AND u.activo = 1', [$_SESSION['uid']])->fetch();
+if (!$U || (int) $U['version'] !== ($_SESSION['version'] ?? 0) || ($U['empresa_id'] !== null && !$U['activa'])) {
+    unset($_SESSION['uid']);
+    ir('/login.php');
+}
+// El administrador general elige la empresa; los demás solo ven la suya
+$idEmpresa = $U['rol'] === 'general' ? ($_SESSION['empresa'] ?? 0) : $U['empresa_id'];
+$EMP = consulta('SELECT * FROM empresas WHERE id = ?', [$idEmpresa])->fetch() ?: null;
+$ADMIN = $U['rol'] !== 'supervisor';
+
+/** Empleados visibles: el supervisor solo ve los de su área. */
+function empleados(bool $soloActivos = true, int $id = 0): array
+{
+    global $U, $EMP;
+    $sql = 'SELECT * FROM empleados WHERE empresa_id = ?';
+    $v = [$EMP['id']];
+    if ($U['rol'] === 'supervisor') {
+        $sql .= ' AND area = ?';
+        $v[] = $U['area'];
+    }
+    if ($soloActivos) {
+        $sql .= ' AND activo = 1';
+    }
+    if ($id) {
+        $sql .= ' AND id = ?';
+        $v[] = $id;
+    }
+    return consulta($sql . ' ORDER BY numero', $v)->fetchAll();
+}
+
+function empleado(int $id): array
+{
+    $e = $id ? empleados(false, $id) : [];
+    if (!$e) {
+        avisar('No se encontró a ese empleado.', 'mal');
+        ir('/?p=hoy');
+    }
+    return $e[0];
+}
+
+function anotar(string $accion, string $motivo = ''): void
+{
+    global $U, $EMP;
+    bitacora($EMP['id'] ?? null, $U['usuario'], $accion, $motivo);
+}
+
+/** Rango de fechas pedido, con un máximo de días. */
+function rango(int $max = 93): array
+{
+    global $EMP;
+    $hoy = local(time(), $EMP['zona'], 'Y-m-d');
+    $h = fecha_valida(texto($_GET, 'hasta', 10)) ? $_GET['hasta'] : $hoy;
+    $d = fecha_valida(texto($_GET, 'desde', 10)) ? $_GET['desde'] : sumar_dias($h, -6);
+    if ($d > $h) {
+        [$d, $h] = [$h, $d];
+    }
+    if ($d < sumar_dias($h, 1 - $max)) {
+        $d = sumar_dias($h, 1 - $max);
+        avisar("El periodo máximo es de $max días. Se ajustó la fecha inicial.", 'mal');
+    }
+    return [$d, $h];
+}

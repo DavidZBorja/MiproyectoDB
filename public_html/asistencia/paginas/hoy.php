@@ -1,0 +1,33 @@
+<?php
+$hoy = local(time(), $EMP['zona'], 'Y-m-d');
+$filas = [];
+$n = ['Trabajando' => 0, 'En descanso' => 0, 'Salió' => 0, 'Sin checar' => 0, 'Por revisar' => 0];
+foreach (jornadas($EMP, empleados(), sumar_dias($hoy, -1), $hoy) as $emp => $ts) {
+    $u = $ts ? end($ts) : null;
+    $activo = $u && in_array($u['estado'], ['Trabajando', 'En descanso'], true);
+    // Un turno de noche que empezó ayer sigue contando hoy
+    if (!$activo && $u && $u['fecha'] !== $hoy) {
+        if (in_array($u['estado'], ['Falta salida', 'Falta entrada'], true)) {
+            $n['Por revisar']++;
+        }
+        $previo = $u;
+        $u = null;
+    }
+    $estado = $u ? ($activo ? $u['estado'] : ($u['estado'] === 'Completa' ? 'Salió' : $u['estado'])) : 'Sin checar';
+    if (isset($n[$estado])) {
+        $n[$estado]++;
+    } else {
+        $n['Por revisar']++;
+    }
+    $filas[] = [$emp, $u, $estado];
+}
+?>
+<p class="nota">Actualizado a las <?= e(local(time(), $EMP['zona'], 'H:i')) ?> del <?= e(local(time(), $EMP['zona'], 'd/m/Y')) ?>. La pantalla se actualiza cada minuto.</p>
+<div class="cifras" data-refrescar="60"><?php foreach ($n as $k => $v): ?><div><span><?= e($k) ?></span><b><?= $v ?></b></div><?php endforeach; ?></div>
+<?php if ($n['Por revisar']): ?><p class="aviso ambar">Hay registros de ayer u hoy incompletos. <a href="/?p=registros&amp;estado=revisar">Ver registros por revisar</a></p><?php endif; ?>
+<?php if (!$filas): ?><p class="vacio">Todavía no hay empleados. <?php if ($ADMIN): ?><a href="/?p=empleados">Agrega al primero</a> y después <a href="/?p=kioscos">activa un kiosco</a>.<?php endif; ?></p><?php else: ?>
+<div class="tabla"><table><thead><tr><th>No.</th><th>Empleado</th><th>Área</th><th>Estado</th><th>Entrada</th><th>Salida</th><th>Horas</th></tr></thead><tbody>
+<?php foreach ($filas as [$emp, $t, $estado]): ?>
+<tr><td><?= e($emp['numero']) ?></td><td><a href="/?p=dia&amp;id=<?= $emp['id'] ?>&amp;fecha=<?= e($t['fecha'] ?? $hoy) ?>"><?= e($emp['nombre']) ?></a></td><td><?= e($emp['area']) ?></td><td><?= etiqueta_estado($estado) ?></td>
+<td><?= $t && $t['entrada'] ? e(local($t['entrada'], $EMP['zona'], 'H:i')) : '—' ?></td><td><?= $t && $t['salida'] ? e(local($t['salida'], $EMP['zona'], 'H:i')) : '—' ?></td><td><?= $t ? hm($t['min']) : '—' ?></td></tr>
+<?php endforeach; ?></tbody></table></div><?php endif; ?>

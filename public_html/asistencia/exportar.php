@@ -1,0 +1,61 @@
+<?php
+/** Descargas en Excel: registros de un periodo o respaldo completo de la empresa. */
+declare(strict_types=1);
+require __DIR__ . '/includes/panel.php';
+require __DIR__ . '/includes/xlsx.php';
+if (!$EMP || $U['cambiar_clave']) {
+    ir('/');
+}
+set_time_limit(120);
+$z = $EMP['zona'];
+if (($_GET['tipo'] ?? '') === 'respaldo') {
+    if (!$ADMIN) {
+        ir('/');
+    }
+    anotar('Descargó el respaldo completo');
+    session_write_close();
+    $hoja = static function (array $cabeza, string $sql, callable $f) use ($EMP): Generator {
+        yield $cabeza;
+        foreach (consulta($sql, [$EMP['id']]) as $r) {
+            yield $f($r);
+        }
+    };
+    enviar_xlsx('respaldo-' . $EMP['codigo'] . '-' . local(time(), $z, 'Y-m-d') . '.xlsx', [
+        'Empleados' => $hoja(['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada (min)', 'Activo', 'Alta', 'Baja'], 'SELECT * FROM empleados WHERE empresa_id = ? ORDER BY numero',
+            static fn (array $r): array => [(int) $r['numero'], $r['nombre'], $r['curp'], $r['puesto'], $r['area'], MODALIDADES[$r['modalidad']], (int) $r['jornada_min'], $r['activo'] ? 'Sí' : 'No', local($r['creado'], $z), $r['baja'] ? local($r['baja'], $z) : '']),
+        'Checadas' => $hoja(['Folio', 'Número', 'Nombre', 'Tipo', 'Momento', 'Origen', 'Motivo', 'Registró', 'IP', 'Anulada', 'Anuló', 'Motivo de anulación'],
+            'SELECT c.*, e.numero, e.nombre, u.usuario, a.usuario AS anulo FROM checadas c JOIN empleados e ON e.id = c.empleado_id LEFT JOIN usuarios u ON u.id = c.usuario_id LEFT JOIN usuarios a ON a.id = c.anulada_por WHERE c.empresa_id = ? ORDER BY c.id',
+            static fn (array $r): array => [(int) $r['id'], (int) $r['numero'], $r['nombre'], TIPOS[$r['tipo']], local($r['momento'], $z, 'Y-m-d H:i:s'), $r['origen'], $r['motivo'], $r['usuario'] ?? '', $r['ip'], $r['anulada'] ? local($r['anulada'], $z, 'Y-m-d H:i:s') : '', $r['anulo'] ?? '', $r['anulada_motivo']]),
+        'Bitácora' => $hoja(['Fecha', 'Usuario', 'Acción', 'Motivo', 'IP'], 'SELECT * FROM bitacora WHERE empresa_id = ? ORDER BY id',
+            static fn (array $r): array => [local($r['momento'], $z, 'Y-m-d H:i:s'), $r['usuario'], $r['accion'], $r['motivo'], $r['ip']]),
+    ]);
+}
+[$desde, $hasta] = rango();
+unset($_SESSION['avisos']);
+$id = (int) texto($_GET, 'id', 10);
+$lista = $id ? [empleado($id)] : empleados(false);
+anotar("Descargó registros del $desde al $hasta");
+session_write_close();
+$resumen = [['Número', 'Nombre', 'Días con registro', 'Horas ordinarias', 'Horas extraordinarias', 'Registros por revisar']];
+$detalle = (static function () use ($EMP, $ADMIN, $z, $lista, $desde, $hasta, &$resumen): Generator {
+    yield ['Empresa', 'Razón social', 'Registro patronal', 'Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Fecha', 'Entrada', 'Salida', 'Inicio y fin de descansos', 'Descanso (min)', 'Horas trabajadas', 'Horas ordinarias', 'Horas extraordinarias', 'Estado', 'Corregida'];
+    foreach (jornadas($EMP, $lista, $desde, $hasta) as $emp => $ts) {
+        $ord = $ext = $rev = 0;
+        foreach ($ts as $t) {
+            $h = static fn (?int $m): string => $m === null ? '' : local($m, $z, 'Y-m-d H:i:s');
+            $ord += $t['ord'];
+            $ext += $t['extra'];
+            $rev += (int) in_array($t['estado'], ['Falta salida', 'Falta entrada', 'Revisar descansos'], true);
+            yield [$EMP['nombre'], $EMP['razon_social'], $EMP['registro_patronal'], (int) $emp['numero'], $emp['nombre'], $ADMIN ? $emp['curp'] : '', $emp['puesto'], $emp['area'], MODALIDADES[$emp['modalidad']], $t['fecha'], $h($t['entrada']), $h($t['salida']),
+                implode(', ', array_map(static fn (array $d): string => local($d[0], $z, 'H:i') . '-' . local($d[1], $z, 'H:i'), $t['descansos'])), $t['descanso_min'],
+                $t['min'] === null ? '' : round($t['min'] / 60, 2), round($t['ord'] / 60, 2), round($t['extra'] / 60, 2), $t['estado'], $t['corregida'] ? 'Sí' : 'No'];
+        }
+        if ($ts) {
+            $resumen[] = [(int) $emp['numero'], $emp['nombre'], count(array_unique(array_column($ts, 'fecha'))), round($ord / 60, 2), round($ext / 60, 2), $rev];
+        }
+    }
+})();
+// El resumen se llena mientras se escribe el detalle
+enviar_xlsx("asistencia-{$EMP['codigo']}-$desde-a-$hasta.xlsx", ['Detalle' => $detalle, 'Resumen' => (static function () use (&$resumen): Generator {
+    yield from $resumen;
+})()]);

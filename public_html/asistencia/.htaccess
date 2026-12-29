@@ -1,0 +1,19 @@
+# Control de asistencia · Hostinger (LiteSpeed / Apache)
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+# Solo se abre en su subdominio (no en boranos-py.com/asistencia)
+RewriteCond %{HTTP_HOST} !^asistencia\.boranos-py\.com$ [NC]
+RewriteRule ^ https://asistencia.boranos-py.com/ [L,R=302]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# Archivos internos
+RewriteRule ^(includes/|paginas/|config.*\.php$|schema\.sql$) - [F,L]
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "DENY"
+  Header set Referrer-Policy "same-origin"
+  Header set Strict-Transport-Security "max-age=15552000"
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
