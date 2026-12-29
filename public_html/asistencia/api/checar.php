@@ -18,9 +18,6 @@ $emp = identificar((int) $k['empresa_id'], (int) texto($d, 'numero', 9), texto($
 if (is_string($emp)) {
     fallar($emp, 403);
 }
-if ($emp['modalidad'] === 'teletrabajo') {
-    fallar('Tu registro es por teletrabajo. Usa el enlace para empleados.', 403);
-}
 $tipo = texto($d, 'tipo', 20);
 if ($tipo === '') {
     $u = ultima_checada((int) $emp['id']);

@@ -11,6 +11,9 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Archivos internos
 RewriteRule ^(includes/|paginas/|config.*\.php$|schema\.sql$) - [F,L]
 <IfModule mod_headers.c>
+  <Files "sw.js">
+    Header set Cache-Control "no-cache"
+  </Files>
   Header set X-Content-Type-Options "nosniff"
   Header set X-Frame-Options "DENY"
   Header set Referrer-Policy "same-origin"

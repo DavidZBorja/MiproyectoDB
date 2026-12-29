@@ -10,6 +10,10 @@ CREATE TABLE IF NOT EXISTS empresas (
   zona VARCHAR(40) NOT NULL DEFAULT 'America/Mexico_City',
   max_empleados SMALLINT UNSIGNED NOT NULL DEFAULT 100,
   activa TINYINT(1) NOT NULL DEFAULT 1,
+  -- 1: todos pueden checar desde su propio equipo; 0: solo teletrabajo y modalidad mixta
+  personal TINYINT(1) NOT NULL DEFAULT 1,
+  -- Días que se conservan las fotos
+  fotos_dias SMALLINT UNSIGNED NOT NULL DEFAULT 30,
   creada DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -42,6 +46,8 @@ CREATE TABLE IF NOT EXISTS empleados (
   pin_hash VARCHAR(255) NOT NULL,
   activo TINYINT(1) NOT NULL DEFAULT 1,
   baja DATETIME NULL,
+  -- Cuándo aceptó el uso de foto y ubicación
+  acepto DATETIME NULL,
   creado DATETIME NOT NULL,
   UNIQUE KEY numero (empresa_id, numero),
   FOREIGN KEY (empresa_id) REFERENCES empresas (id)
@@ -67,8 +73,16 @@ CREATE TABLE IF NOT EXISTS checadas (
   empleado_id INT UNSIGNED NOT NULL,
   tipo ENUM('entrada','descanso_inicio','descanso_fin','salida') NOT NULL,
   momento DATETIME NOT NULL,
-  origen ENUM('kiosco','teletrabajo','correccion') NOT NULL,
+  origen ENUM('kiosco','teletrabajo','correccion','personal') NOT NULL,
   kiosco_id INT UNSIGNED NULL,
+  equipo_id INT UNSIGNED NULL,
+  foto TINYINT(1) NOT NULL DEFAULT 0,
+  lat DECIMAL(9,6) NULL,
+  lng DECIMAL(9,6) NULL,
+  -- Margen de error de la ubicación, en metros
+  precision_m INT UNSIGNED NULL,
+  -- Qué falló cuando se usó el PIN en lugar de foto y ubicación
+  falla VARCHAR(120) NOT NULL DEFAULT '',
   usuario_id INT UNSIGNED NULL,
   motivo VARCHAR(255) NOT NULL DEFAULT '',
   ip VARCHAR(45) NOT NULL DEFAULT '',
@@ -79,6 +93,19 @@ CREATE TABLE IF NOT EXISTS checadas (
   KEY empleado (empleado_id, momento),
   KEY empresa (empresa_id, momento),
   FOREIGN KEY (empresa_id) REFERENCES empresas (id),
+  FOREIGN KEY (empleado_id) REFERENCES empleados (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Celulares y computadoras vinculados por cada empleado
+CREATE TABLE IF NOT EXISTS equipos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empleado_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  nombre VARCHAR(60) NOT NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  creado DATETIME NOT NULL,
+  ultimo_uso DATETIME NOT NULL,
+  KEY empleado (empleado_id, activo),
   FOREIGN KEY (empleado_id) REFERENCES empleados (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

@@ -52,6 +52,7 @@ if ($accion !== '') {
         foreach (['kiosco', 'portal'] as $c) {
             limpiar_intentos("pin:$c:{$EMP['id']}:{$a['numero']}");
         }
+        consulta('UPDATE equipos SET activo = 0 WHERE empleado_id = ?', [$id]);
         $_SESSION['pines'][] = [$a['numero'], $a['nombre'], $pin];
         anotar('Generó un PIN nuevo para ' . $a['nombre']);
     } elseif ($accion === 'baja' || $accion === 'reactivar') {
@@ -105,7 +106,9 @@ $a = $editar ? empleado($editar) : ['id' => 0, 'numero' => $todos ? max(array_co
 ?>
 <?php if ($pines): ?><section class="caja pines"><h2>PIN de acceso</h2><p><b>Anótalos o imprímelos ahora: no se vuelven a mostrar.</b> Entrega a cada persona solo el suyo.</p>
 <div class="tabla"><table><thead><tr><th>No.</th><th>Empleado</th><th>PIN</th></tr></thead><tbody><?php foreach ($pines as [$n, $nom, $pin]): ?><tr><td><?= e($n) ?></td><td><?= e($nom) ?></td><td class="pin"><?= e($pin) ?></td></tr><?php endforeach; ?></tbody></table></div><button type="button" data-imprimir>Imprimir</button></section><?php endif; ?>
-<p class="nota"><?= $activos() ?> de <?= e($EMP['max_empleados']) ?> empleados activos. Consulta para empleados: <b><?= e((conexion_local() ? 'http://' : 'https://') . $_SERVER['HTTP_HOST'] . '/mi.php?e=' . $EMP['codigo']) ?></b></p>
+<p class="nota"><?= $activos() ?> de <?= e($EMP['max_empleados']) ?> empleados activos. </p>
+<?php $enlace = (conexion_local() ? 'http://' : 'https://') . $_SERVER['HTTP_HOST'] . '/mi.php?e=' . $EMP['codigo']; ?>
+<section class="caja"><h2>App para empleados</h2><p>Comparte este enlace. Cada persona lo abre en su celular o computadora, entra con su número y PIN, y puede instalarlo como aplicación.</p><p><b><?= e($enlace) ?></b></p><a class="boton suave" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=<?= e(rawurlencode('Registra tu asistencia de ' . $EMP['nombre'] . ' aquí: ' . $enlace . "\nEntra con tu número de empleado y tu PIN.")) ?>">Compartir por WhatsApp</a></section>
 <details class="caja"<?= $editar || !$todos ? ' open' : '' ?>><summary><?= $editar ? 'Editar a ' . e($a['nombre']) : 'Agregar empleado' ?></summary>
 <form method="post" action="/?p=empleados" class="ficha"><?= token() ?><input type="hidden" name="accion" value="guardar"><input type="hidden" name="id" value="<?= $a['id'] ?>">
 <?= campo('numero', 'Número', $a['numero'], 'type="number" min="1" max="999999999" required') . campo('nombre', 'Nombre completo', $a['nombre'], 'required maxlength="160"') . campo('curp', 'CURP', $a['curp'], 'maxlength="18" autocapitalize="characters"') . campo('puesto', 'Puesto', $a['puesto'], 'maxlength="100"') . campo('area', 'Área', $a['area'], 'maxlength="80"', 'El supervisor de un área solo ve a su gente.') . lista('modalidad', 'Modalidad', MODALIDADES, $a['modalidad']) . campo('jornada', 'Jornada diaria (horas)', rtrim(rtrim(number_format($a['jornada_min'] / 60, 2, '.', ''), '0'), '.'), 'type="number" min="1" max="12" step="0.25" required') ?>
@@ -115,4 +118,4 @@ $a = $editar ? empleado($editar) : ['id' => 0, 'numero' => $todos ? max(array_co
 <label>Lista<textarea name="lista" rows="8" required maxlength="60000" placeholder="101, María López,, Cajera, Ventas"></textarea></label><button>Importar</button></form></details><?php endif; ?>
 <?php if ($todos): ?><div class="tabla"><table><thead><tr><th>No.</th><th>Nombre</th><th>CURP</th><th>Puesto</th><th>Área</th><th>Modalidad</th><th>Acciones</th></tr></thead><tbody>
 <?php foreach ($todos as $x): ?><tr<?= $x['activo'] ? '' : ' class="anulada"' ?>><td><?= e($x['numero']) ?></td><td><?= e($x['nombre']) ?></td><td><?= $x['curp'] ? e($x['curp']) : '<span class="et ambar">Falta</span>' ?></td><td><?= e($x['puesto']) ?></td><td><?= e($x['area']) ?></td><td><?= e(MODALIDADES[$x['modalidad']]) ?></td>
-<td class="acciones"><a href="/?p=empleados&amp;id=<?= $x['id'] ?>">Editar</a><?php if ($x['activo']): ?><?= boton('pin', 'PIN nuevo', ['id' => $x['id']], '¿Generar un PIN nuevo? El anterior dejará de funcionar.') . boton('baja', 'Dar de baja', ['id' => $x['id']], '¿Dar de baja a ' . $x['nombre'] . '? Ya no podrá checar; sus registros se conservan.') ?><?php else: ?><?= boton('reactivar', 'Reactivar', ['id' => $x['id']]) ?><?php endif; ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
+<td class="acciones"><a href="/?p=empleados&amp;id=<?= $x['id'] ?>">Editar</a><?php if ($x['activo']): ?><?= boton('pin', 'PIN nuevo', ['id' => $x['id']], '¿Generar un PIN nuevo? El anterior dejará de funcionar y tendrá que volver a entrar en su celular o computadora.') . boton('baja', 'Dar de baja', ['id' => $x['id']], '¿Dar de baja a ' . $x['nombre'] . '? Ya no podrá checar; sus registros se conservan.') ?><?php else: ?><?= boton('reactivar', 'Reactivar', ['id' => $x['id']]) ?><?php endif; ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>

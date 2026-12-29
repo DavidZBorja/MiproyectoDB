@@ -17,6 +17,7 @@ const ZONAS = [
     'America/Matamoros' => 'Frontera noreste',
     'America/Tijuana' => 'Noroeste (Baja California)',
 ];
+const ORIGENES = ['kiosco' => 'Kiosco', 'teletrabajo' => 'Teletrabajo', 'personal' => 'Equipo propio', 'correccion' => 'Corrección'];
 const TIPOS = ['entrada' => 'Entrada', 'descanso_inicio' => 'Salida a comer', 'descanso_fin' => 'Regreso de comer', 'salida' => 'Salida'];
 // En los botones, para no confundir la salida del día con la de comida
 const BOTONES = ['salida' => 'Salida, fin de jornada'] + TIPOS;
@@ -174,6 +175,7 @@ function encabezados_html(): void
 {
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
+    header('Permissions-Policy: camera=(self), geolocation=(self), microphone=()');
     header("Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
 }
 

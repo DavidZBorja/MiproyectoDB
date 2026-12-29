@@ -3,7 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/includes/panel.php';
 
-$menu = ['hoy' => 'Hoy', 'registros' => 'Registros', 'solicitudes' => 'Solicitudes'];
+$menu = ['hoy' => 'Hoy', 'registros' => 'Registros', 'fotos' => 'Fotos', 'solicitudes' => 'Solicitudes'];
 if ($ADMIN) {
     $menu += ['empleados' => 'Empleados', 'kioscos' => 'Kioscos', 'usuarios' => 'Usuarios', 'empresa' => 'Empresa', 'bitacora' => 'Bitácora'];
 }
@@ -26,6 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ir('/?p=' . $p);
     }
     $accion = texto($_POST, 'accion', 30);
+}
+if ($EMP) {
+    borrar_fotos_viejas($EMP);
 }
 $titulo = $permitidas[$p] ?: ['cuenta' => 'Mi cuenta', 'dia' => 'Checadas del día'][$p];
 // La pantalla se arma antes de enviarla: así puede redirigir después de guardar

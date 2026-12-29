@@ -56,9 +56,9 @@ function ultima_checada(int $empleado): ?array
 }
 
 /** Registra una checada con la hora del servidor. Devuelve el momento o null si ya no corresponde. */
-function checar(array $emp, string $tipo, string $origen, ?int $kiosco = null): ?string
+function checar(array $emp, string $tipo, string $origen, ?int $kiosco = null, array $extra = [], ?callable $despues = null): ?string
 {
-    return transaccion(function () use ($emp, $tipo, $origen, $kiosco): ?string {
+    return transaccion(function () use ($emp, $tipo, $origen, $kiosco, $extra, $despues): ?string {
         // Bloquea al empleado: dos toques seguidos no crean dos checadas
         consulta('SELECT id FROM empleados WHERE id = ? FOR UPDATE', [$emp['id']]);
         $ahora = time();
@@ -67,9 +67,13 @@ function checar(array $emp, string $tipo, string $origen, ?int $kiosco = null): 
         }
         $momento = gmdate('Y-m-d H:i:s', $ahora);
         consulta(
-            'INSERT INTO checadas (empresa_id, empleado_id, tipo, momento, origen, kiosco_id, ip, registrada) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [$emp['empresa_id'], $emp['id'], $tipo, $momento, $origen, $kiosco, ip(), $momento]
+            'INSERT INTO checadas (empresa_id, empleado_id, tipo, momento, origen, kiosco_id, equipo_id, foto, lat, lng, precision_m, falla, ip, registrada) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$emp['empresa_id'], $emp['id'], $tipo, $momento, $origen, $kiosco, $extra['equipo'] ?? null, (int) ($extra['foto'] ?? 0), $extra['lat'] ?? null, $extra['lng'] ?? null, $extra['precision'] ?? null, $extra['falla'] ?? '', ip(), $momento]
         );
+        // Si la foto no se puede guardar, tampoco queda la checada
+        if ($despues) {
+            $despues((int) bd()->lastInsertId(), $momento);
+        }
         return $momento;
     });
 }

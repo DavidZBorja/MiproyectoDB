@@ -12,7 +12,10 @@ if (!conexion_local() && !is_dir($carpeta)) {
 if (cfg('bd_nombre') === '') {
     exit('Falta config.local.php en la carpeta asistencia-data.');
 }
-if (bd()->query("SHOW TABLES LIKE 'intentos'")->fetchColumn() === false) {
+require __DIR__ . '/includes/migrar.php';
+if (bd()->query("SHOW TABLES LIKE 'intentos'")->fetchColumn() !== false) {
+    migrar();
+} else {
     $sql = (string) preg_replace('/^\s*--.*$/m', '', (string) file_get_contents(__DIR__ . '/schema.sql'));
     foreach (array_filter(array_map('trim', explode(';', $sql))) as $orden) {
         bd()->exec($orden);

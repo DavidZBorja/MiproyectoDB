@@ -32,7 +32,7 @@ if ($accion !== '') {
     }
     ir($aqui);
 }
-$cs = consulta('SELECT c.*, u.nombre AS quien, a.nombre AS anulo, k.nombre AS kiosco FROM checadas c LEFT JOIN usuarios u ON u.id = c.usuario_id LEFT JOIN usuarios a ON a.id = c.anulada_por LEFT JOIN kioscos k ON k.id = c.kiosco_id WHERE c.empleado_id = ? AND c.momento >= ? AND c.momento < ? ORDER BY c.momento, c.id',
+$cs = consulta('SELECT c.*, u.nombre AS quien, a.nombre AS anulo, k.nombre AS kiosco, q.nombre AS equipo FROM checadas c LEFT JOIN usuarios u ON u.id = c.usuario_id LEFT JOIN usuarios a ON a.id = c.anulada_por LEFT JOIN kioscos k ON k.id = c.kiosco_id LEFT JOIN equipos q ON q.id = c.equipo_id WHERE c.empleado_id = ? AND c.momento >= ? AND c.momento < ? ORDER BY c.momento, c.id',
     [$emp['id'], a_utc($fecha . ' 00:00:00', $EMP['zona']), a_utc(sumar_dias($fecha, 2) . ' 00:00:00', $EMP['zona'])])->fetchAll();
 $ts = [];
 foreach (jornadas($EMP, [$emp], $fecha, $fecha) as $x) {
@@ -45,8 +45,8 @@ foreach (jornadas($EMP, [$emp], $fecha, $fecha) as $x) {
 <h2>Checadas de este día y del siguiente</h2>
 <?php if (!$cs): ?><p class="vacio">No hay checadas.</p><?php else: ?>
 <div class="tabla"><table><thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Origen</th><th>Detalle</th><th></th></tr></thead><tbody>
-<?php foreach ($cs as $c): ?><tr<?= $c['anulada'] ? ' class="anulada"' : '' ?>><td><?= e(local($c['momento'], $EMP['zona'], 'd/m/Y H:i:s')) ?></td><td><?= e(TIPOS[$c['tipo']]) ?></td><td><?= e(['kiosco' => 'Kiosco ' . $c['kiosco'], 'teletrabajo' => 'Teletrabajo', 'correccion' => 'Corrección de ' . $c['quien']][$c['origen']]) ?></td>
-<td><?= e($c['motivo']) ?><?= $c['anulada'] ? ' <span class="et rojo">Anulada</span> por ' . e($c['anulo']) . ': ' . e($c['anulada_motivo']) : '' ?></td>
+<?php foreach ($cs as $c): ?><tr<?= $c['anulada'] ? ' class="anulada"' : '' ?>><td><?= e(local($c['momento'], $EMP['zona'], 'd/m/Y H:i:s')) ?></td><td><?= e(TIPOS[$c['tipo']]) ?></td><td><?= e(ORIGENES[$c['origen']] . (['kiosco' => ' ' . $c['kiosco'], 'correccion' => ' de ' . $c['quien'], 'personal' => ': ' . $c['equipo']][$c['origen']] ?? '')) ?></td>
+<td><?= evidencia($c, $EMP) ?><?= e($c['motivo']) ?><?= $c['anulada'] ? ' <span class="et rojo">Anulada</span> por ' . e($c['anulo']) . ': ' . e($c['anulada_motivo']) : '' ?></td>
 <td><?php if (!$c['anulada']): ?><details><summary>Anular</summary><form method="post"><?= token() ?><input type="hidden" name="accion" value="anular"><input type="hidden" name="checada" value="<?= $c['id'] ?>"><?= campo('motivo', 'Motivo', '', 'required minlength="5" maxlength="255"') ?><button class="peligro">Anular checada</button></form></details><?php endif; ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
 <h2>Agregar una checada</h2>
 <form method="post" class="ficha"><?= token() ?><input type="hidden" name="accion" value="agregar">

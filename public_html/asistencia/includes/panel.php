@@ -3,6 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/inicio.php';
 require __DIR__ . '/plantilla.php';
+require __DIR__ . '/fotos.php';
 iniciar_sesion();
 
 $U = empty($_SESSION['uid']) ? false : consulta('SELECT u.*, e.activa FROM usuarios u LEFT JOIN empresas e ON e.id = u.empresa_id WHERE u.id = ? AND u.activo = 1', [$_SESSION['uid']])->fetch();

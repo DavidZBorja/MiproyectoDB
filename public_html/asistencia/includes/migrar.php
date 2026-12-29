@@ -1,0 +1,23 @@
+<?php
+/** Actualiza una base ya instalada sin tocar sus datos. Se puede ejecutar varias veces. */
+declare(strict_types=1);
+
+function migrar(): void
+{
+    $hay = static fn (string $tabla, string $col): bool => (bool) consulta('SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?', [$tabla, $col])->fetchColumn();
+    // Versión 2: equipo propio, foto y ubicación
+    if (!$hay('empresas', 'fotos_dias')) {
+        bd()->exec('ALTER TABLE empresas ADD personal TINYINT(1) NOT NULL DEFAULT 1 AFTER activa, ADD fotos_dias SMALLINT UNSIGNED NOT NULL DEFAULT 30 AFTER personal');
+    }
+    if (!$hay('empleados', 'acepto')) {
+        bd()->exec('ALTER TABLE empleados ADD acepto DATETIME NULL AFTER baja');
+    }
+    if (!$hay('checadas', 'falla')) {
+        bd()->exec("ALTER TABLE checadas MODIFY origen ENUM('kiosco','teletrabajo','correccion','personal') NOT NULL, ADD equipo_id INT UNSIGNED NULL AFTER kiosco_id, ADD foto TINYINT(1) NOT NULL DEFAULT 0 AFTER equipo_id,
+            ADD lat DECIMAL(9,6) NULL AFTER foto, ADD lng DECIMAL(9,6) NULL AFTER lat, ADD precision_m INT UNSIGNED NULL AFTER lng, ADD falla VARCHAR(120) NOT NULL DEFAULT '' AFTER precision_m");
+    }
+    // Las tablas nuevas se crean con el mismo esquema de una instalación limpia
+    if (!$hay('equipos', 'id') && preg_match('/CREATE TABLE IF NOT EXISTS equipos .*?;/s', (string) file_get_contents(dirname(__DIR__) . '/schema.sql'), $m)) {
+        bd()->exec($m[0]);
+    }
+}

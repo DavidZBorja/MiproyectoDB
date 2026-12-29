@@ -2,7 +2,7 @@
 /** Piezas de las pantallas. */
 declare(strict_types=1);
 
-function cabeza(string $titulo, string $clase = ''): void
+function cabeza(string $titulo, string $clase = '', string $app = ''): void
 {
     encabezados_html(); ?>
 <!DOCTYPE html>
@@ -13,7 +13,14 @@ function cabeza(string $titulo, string $clase = ''): void
 <meta name="robots" content="noindex">
 <title><?= e($titulo) ?> · Asistencia</title>
 <link rel="icon" href="/assets/favicon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=1">
+<link rel="stylesheet" href="/assets/app.css?v=2">
+<?php if ($app !== ''): ?>
+<link rel="manifest" href="/manifest.php?e=<?= e($app) ?>">
+<link rel="apple-touch-icon" href="/assets/icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Asistencia">
+<meta name="theme-color" content="#0f172a">
+<?php endif; ?>
 </head>
 <body class="<?= e($clase) ?>">
 <?php
@@ -21,7 +28,7 @@ function cabeza(string $titulo, string $clase = ''): void
 
 function pie(string $script = 'app'): void
 {
-    echo '<script src="/assets/' . $script . '.js?v=1" defer></script></body></html>';
+    echo '<script src="/assets/' . $script . '.js?v=2" defer></script></body></html>';
 }
 
 function avisos(): void
@@ -75,9 +82,9 @@ function etiqueta_estado(string $estado): string
 }
 
 /** Pantalla con un solo formulario: acceso, instalación y activación del kiosco. */
-function pantalla_acceso(string $titulo, string $error, array $campos, string $boton, string $nota = ''): never
+function pantalla_acceso(string $titulo, string $error, array $campos, string $boton, string $nota = '', string $app = '', string $extra = ''): never
 {
-    cabeza($titulo, 'acceso'); ?>
+    cabeza($titulo, 'acceso', $app); ?>
 <main class="tarjeta">
   <p class="marca">Boran<span>OS</span>.py <small>Asistencia</small></p>
   <h1><?= e($titulo) ?></h1>
@@ -88,12 +95,13 @@ function pantalla_acceso(string $titulo, string $error, array $campos, string $b
   <form method="post"><?= token() ?>
     <?php foreach ($campos as [$n, $et, $attr]) {
         echo campo($n, $et, '', $attr . ' required');
-    } ?>
+    }
+    echo $extra; ?>
     <button class="ancho"><?= e($boton) ?></button>
   </form>
   <?php if ($nota !== ''): ?><p class="nota"><?= e($nota) ?></p><?php endif; ?>
 </main>
 <?php
-    pie();
+    pie($app !== '' ? 'empleado' : 'app');
     exit;
 }
