@@ -21,8 +21,8 @@ if (($_GET['tipo'] ?? '') === 'respaldo') {
         }
     };
     enviar_xlsx('respaldo-' . $EMP['codigo'] . '-' . local(time(), $z, 'Y-m-d') . '.xlsx', [
-        'Empleados' => $hoja(['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada (min)', 'Activo', 'Alta', 'Baja', 'Correo', 'Ingreso'], 'SELECT * FROM empleados WHERE empresa_id = ? ORDER BY numero',
-            static fn (array $r): array => [(int) $r['numero'], $r['nombre'], $r['curp'], $r['puesto'], $r['area'], MODALIDADES[$r['modalidad']], (int) $r['jornada_min'], $r['activo'] ? 'Sí' : 'No', local($r['creado'], $z), $r['baja'] ? local($r['baja'], $z) : '', $r['correo'], $r['ingreso'] ?? '']),
+        'Empleados' => $hoja(['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada (min)', 'Activo', 'Alta', 'Baja', 'Correo', 'Ingreso', 'Salario diario'], 'SELECT * FROM empleados WHERE empresa_id = ? ORDER BY numero',
+            static fn (array $r): array => [(int) $r['numero'], $r['nombre'], $r['curp'], $r['puesto'], $r['area'], MODALIDADES[$r['modalidad']], (int) $r['jornada_min'], $r['activo'] ? 'Sí' : 'No', local($r['creado'], $z), $r['baja'] ? local($r['baja'], $z) : '', $r['correo'], $r['ingreso'] ?? '', $r['salario_diario'] === null ? '' : (float) $r['salario_diario']]),
         'Checadas' => $hoja(['Folio', 'Número', 'Nombre', 'Tipo', 'Momento', 'Origen', 'Motivo', 'Registró', 'IP', 'Anulada', 'Anuló', 'Motivo de anulación', 'Latitud', 'Longitud', 'Precisión (m)', 'Con foto', 'Falla (usó PIN)'],
             'SELECT c.*, e.numero, e.nombre, u.usuario, a.usuario AS anulo FROM checadas c JOIN empleados e ON e.id = c.empleado_id LEFT JOIN usuarios u ON u.id = c.usuario_id LEFT JOIN usuarios a ON a.id = c.anulada_por WHERE c.empresa_id = ? ORDER BY c.id',
             static fn (array $r): array => [(int) $r['id'], (int) $r['numero'], $r['nombre'], TIPOS[$r['tipo']], local($r['momento'], $z, 'Y-m-d H:i:s'), ORIGENES[$r['origen']], $r['motivo'], $r['usuario'] ?? '', $r['ip'], $r['anulada'] ? local($r['anulada'], $z, 'Y-m-d H:i:s') : '', $r['anulo'] ?? '', $r['anulada_motivo'], $r['lat'] ?? '', $r['lng'] ?? '', $r['precision_m'] === null ? '' : (int) $r['precision_m'], $r['foto'] ? 'Sí' : 'No', $r['falla']]),
@@ -34,15 +34,40 @@ if (($_GET['tipo'] ?? '') === 'respaldo') {
             static fn (array $r): array => [local($r['momento'], $z, 'Y-m-d H:i:s'), $r['usuario'], $r['accion'], $r['motivo'], $r['ip']]),
     ]);
 }
+if (($_GET['tipo'] ?? '') === 'prenomina') {
+    $pn = $NOMINA ? consulta('SELECT * FROM prenominas WHERE id = ? AND empresa_id = ?', [(int) texto($_GET, 'id', 10), $EMP['id']])->fetch() : null;
+    if (!$pn) {
+        ir('/');
+    }
+    $rs = renglones_prenomina($EMP, $pn);
+    $rg = $pn['estado'] === 'cerrada' ? json_decode($pn['datos'], true)['reglas'] : reglas_nomina($EMP);
+    $datos = consulta('SELECT id, curp, ingreso FROM empleados WHERE empresa_id = ?', [$EMP['id']])->fetchAll(PDO::FETCH_UNIQUE);
+    anotar("Descargó la prenómina del {$pn['desde']} al {$pn['hasta']}");
+    session_write_close();
+    $hoja = [['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Ingreso', 'Salario diario', 'Días del periodo', 'Faltas', 'Faltas justificadas', 'Días pagados', 'Sueldo', 'Horas dobles', 'Importe dobles', 'Horas triples', 'Importe triples', 'Descansos trabajados', 'Festivos trabajados', 'Importe descansos y festivos', 'Domingos', 'Prima dominical', 'Días de vacaciones', 'Prima vacacional', 'Otras percepciones', 'Descuentos', 'Total antes de impuestos', 'Retardos', 'Avisos']];
+    $aj = [['Número', 'Nombre', 'Tipo', 'Concepto', 'Importe']];
+    foreach ($rs as $x) {
+        $hoja[] = [$x['numero'], $x['nombre'], $datos[$x['id']]['curp'] ?? '', $x['puesto'], $x['area'], $datos[$x['id']]['ingreso'] ?? '', $x['salario'], $x['base'], $x['faltas'], $x['justificadas'], $x['dias'], $x['sueldo'], horas($x['doble']), $x['imp_doble'], horas($x['triple']), $x['imp_triple'], $x['descansos'], $x['festivos'], $x['imp_descansos'], $x['domingos'], $x['imp_domingos'], $x['vacaciones'], $x['imp_vacaciones'], $x['percepciones'], $x['descuentos'], $x['total'], $x['retardos'], implode('. ', $x['avisos'])];
+        foreach ($x['ajustes'] as $a) {
+            $aj[] = [$x['numero'], $x['nombre'], AJUSTES[$a['tipo']], $a['concepto'], $a['importe']];
+        }
+    }
+    enviar_xlsx("prenomina-{$EMP['codigo']}-{$pn['desde']}-a-{$pn['hasta']}.xlsx", ['Prenómina' => $hoja, 'Ajustes' => $aj, 'Notas' => [
+        ['Dato', 'Valor'], ['Empresa', $EMP['razon_social'] ?: $EMP['nombre']], ['Registro patronal', $EMP['registro_patronal']], ['Periodo', PERIODOS[$pn['tipo']] . " del {$pn['desde']} al {$pn['hasta']}"],
+        ['Estado', $pn['estado'] === 'cerrada' ? 'Cerrada el ' . local($pn['cerrada'], $z) : 'ABIERTA: las cifras pueden cambiar'], ['Importes', 'Antes de impuestos. Faltan ISR, IMSS, Infonavit y otras retenciones.'],
+        ['Faltas justificadas', $rg['justificadas'] ? 'Se pagan' : 'Se descuentan'], ['Cada falta descuenta', $rg['septimo'] ? 'El día y la parte proporcional del descanso semanal' : 'Solo el día'], ['Extra ignorada', $rg['extra_min'] ? "Días con menos de {$rg['extra_min']} minutos" : 'Ninguna'], ['Prima vacacional', $rg['prima_vac'] . ' %'],
+        ['Horas extra', 'Hora ordinaria por 2 o por 3. Se pagan en el periodo donde termina la semana, de lunes a domingo.'], ['Descanso o festivo trabajado', 'Dos salarios diarios más, además del día normal.'], ['Prima dominical', '25 % del salario diario cuando el domingo es día normal de trabajo.'], ['Retardos', 'Informativos: no se descuentan.'],
+    ]]);
+}
 if (($_GET['tipo'] ?? '') === 'plantilla') {
     if (!$ADMIN) {
         ir('/');
     }
-    $cabeza = ['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada', 'Correo', 'Ingreso', 'Horario'];
+    $cabeza = ['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Modalidad', 'Jornada', 'Correo', 'Ingreso', 'Horario', 'Salario'];
     enviar_xlsx('plantilla-empleados.xlsx', [
         'Empleados' => [$cabeza],
-        'Ejemplo' => [$cabeza, [101, 'María Ejemplo Pérez', 'XEXX010101MNEXXXA4', 'Cajera', 'Ventas', 'presencial', 8, 'maria@tuempresa.com', '15/03/2024', ''], [102, 'Juan Ejemplo Ruiz', '', 'Analista', 'Sistemas', 'teletrabajo', 7.5, '', '', '']],
-        'Instrucciones' => [['Columna', 'Qué escribir'], ['Número', 'Obligatorio. Número de empleado, sin repetir.'], ['Nombre', 'Obligatorio. Nombre completo.'], ['CURP', 'Opcional. 18 caracteres.'], ['Puesto', 'Opcional.'], ['Área', 'Opcional. Escríbela siempre igual: sirve para asignar a un responsable solo su área.'], ['Modalidad', 'presencial, teletrabajo o mixta. Vacío: presencial.'], ['Jornada', 'Horas por día, de 1 a 12. Vacío: 8.'], ['Correo', 'Opcional. Correo institucional.'], ['Ingreso', 'Opcional. Fecha de ingreso, como 15/03/2024. Sirve para las vacaciones.'], ['Horario', 'Opcional. Nombre de un horario que ya creaste en Horarios.'], ['', 'Llena solo la hoja Empleados: es la única que se importa.']],
+        'Ejemplo' => [$cabeza, [101, 'María Ejemplo Pérez', 'XEXX010101MNEXXXA4', 'Cajera', 'Ventas', 'presencial', 8, 'maria@tuempresa.com', '15/03/2024', '', 450.5], [102, 'Juan Ejemplo Ruiz', '', 'Analista', 'Sistemas', 'teletrabajo', 7.5, '', '', '', '']],
+        'Instrucciones' => [['Columna', 'Qué escribir'], ['Número', 'Obligatorio. Número de empleado, sin repetir.'], ['Nombre', 'Obligatorio. Nombre completo.'], ['CURP', 'Opcional. 18 caracteres.'], ['Puesto', 'Opcional.'], ['Área', 'Opcional. Escríbela siempre igual: sirve para asignar a un responsable solo su área.'], ['Modalidad', 'presencial, teletrabajo o mixta. Vacío: presencial.'], ['Jornada', 'Horas por día, de 1 a 12. Vacío: 8.'], ['Correo', 'Opcional. Correo institucional.'], ['Ingreso', 'Opcional. Fecha de ingreso, como 15/03/2024. Sirve para las vacaciones.'], ['Horario', 'Opcional. Nombre de un horario que ya creaste en Horarios.'], ['Salario', 'Opcional. Salario diario antes de impuestos.'], ['', 'Llena solo la hoja Empleados: es la única que se importa.']],
     ]);
 }
 [$desde, $hasta] = rango();

@@ -11,6 +11,7 @@ const COLUMNAS_EMPLEADOS = [
     'correo' => ['correo', 'correo institucional', 'correo electronico', 'email', 'e mail'],
     'ingreso' => ['ingreso', 'fecha de ingreso', 'fecha ingreso', 'antiguedad'],
     'horario' => ['horario', 'turno'],
+    'salario' => ['salario', 'salario diario', 'sueldo diario'],
 ];
 $activos = static fn (): int => (int) consulta('SELECT COUNT(*) FROM empleados WHERE empresa_id = ? AND activo = 1', [$EMP['id']])->fetchColumn();
 // Excel guarda las fechas como días desde 1900
@@ -26,7 +27,7 @@ $fecha = static function (string $f): ?string {
 };
 $leer = static function (array $d) use ($fecha): array|string {
     $x = ['numero' => (int) texto($d, 'numero', 9), 'nombre' => texto($d, 'nombre', 160), 'curp' => mb_strtoupper(texto($d, 'curp', 18)), 'puesto' => texto($d, 'puesto', 100), 'area' => texto($d, 'area', 80),
-        'modalidad' => mb_strtolower(texto($d, 'modalidad', 15)) ?: 'presencial', 'jornada_min' => (int) round(60 * (float) str_replace(',', '.', texto($d, 'jornada', 5) ?: '8')), 'correo' => mb_strtolower(texto($d, 'correo', 190)), 'ingreso' => $fecha(texto($d, 'ingreso', 20))];
+        'modalidad' => mb_strtolower(texto($d, 'modalidad', 15)) ?: 'presencial', 'jornada_min' => (int) round(60 * (float) str_replace(',', '.', texto($d, 'jornada', 5) ?: '8')), 'correo' => mb_strtolower(texto($d, 'correo', 190)), 'ingreso' => $fecha(texto($d, 'ingreso', 20)), 'salario_diario' => is_float($s = leer_importe(texto($d, 'salario', 15))) ? number_format($s, 2, '.', '') : $s];
     return match (true) {
         $x['numero'] < 1 => 'el número debe ser mayor que cero',
         mb_strlen($x['nombre']) < 3 => 'falta el nombre',
@@ -35,6 +36,7 @@ $leer = static function (array $d) use ($fecha): array|string {
         $x['jornada_min'] < 60 || $x['jornada_min'] > 720 => 'la jornada debe ser de 1 a 12 horas',
         $x['correo'] !== '' && !filter_var($x['correo'], FILTER_VALIDATE_EMAIL) => 'el correo no es válido',
         $x['ingreso'] !== null && ($x['ingreso'] === 'mal' || $x['ingreso'] < '1950-01-01' || $x['ingreso'] > sumar_dias(gmdate('Y-m-d'), 90)) => 'la fecha de ingreso no es válida, escríbela como 15/03/2024',
+        $x['salario_diario'] === false => 'el salario diario debe ser un importe, como 450.50',
         default => $x,
     };
 };
@@ -42,7 +44,7 @@ $hoy = local(time(), $EMP['zona'], 'Y-m-d');
 $horarios = consulta('SELECT id, nombre FROM horarios WHERE empresa_id = ? AND activo = 1 ORDER BY nombre', [$EMP['id']])->fetchAll(PDO::FETCH_KEY_PAIR);
 $insertar = static function (array $x, int $horario = 0) use ($EMP, $hoy): void {
     $pin = nuevo_pin();
-    consulta('INSERT INTO empleados (empresa_id, numero, nombre, curp, puesto, area, modalidad, jornada_min, correo, ingreso, pin_hash, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())', [$EMP['id'], ...array_values($x), password_hash($pin, PASSWORD_BCRYPT, ['cost' => 10])]);
+    consulta('INSERT INTO empleados (empresa_id, numero, nombre, curp, puesto, area, modalidad, jornada_min, correo, ingreso, salario_diario, pin_hash, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())', [$EMP['id'], ...array_values($x), password_hash($pin, PASSWORD_BCRYPT, ['cost' => 10])]);
     if ($horario) {
         asignar_horario((int) $EMP['id'], (int) bd()->lastInsertId(), $horario, $hoy);
     }
@@ -66,14 +68,14 @@ if ($accion !== '') {
         } elseif ($id) {
             $a = empleado($id);
             $cambios = array_keys(array_diff_assoc(array_map('strval', $x), array_map('strval', array_intersect_key($a, $x))));
-            consulta('UPDATE empleados SET numero = ?, nombre = ?, curp = ?, puesto = ?, area = ?, modalidad = ?, jornada_min = ?, correo = ?, ingreso = ? WHERE id = ?', [...array_values($x), $id]);
+            consulta('UPDATE empleados SET numero = ?, nombre = ?, curp = ?, puesto = ?, area = ?, modalidad = ?, jornada_min = ?, correo = ?, ingreso = ?, salario_diario = ? WHERE id = ?', [...array_values($x), $id]);
             $antes = (int) (horario_de(reglas($EMP, $id), $id, $hoy)['id'] ?? 0);
             if ($h !== $antes) {
                 asignar_horario((int) $EMP['id'], $id, $h ?: null, $hoy);
                 $cambios[] = 'horario';
             }
             if ($cambios) {
-                anotar('Editó a ' . $x['nombre'] . ': ' . implode(', ', $cambios));
+                anotar('Editó a ' . $x['nombre'] . ': ' . str_replace(['jornada_min', 'salario_diario'], ['jornada', 'salario'], implode(', ', $cambios)));
             }
             avisar('Datos guardados.');
         } elseif ($lleno) {
@@ -142,7 +144,7 @@ if ($accion !== '') {
 $pines = $_SESSION['pines'] ?? [];
 unset($_SESSION['pines']);
 $todos = empleados(false);
-$a = $editar ? empleado($editar) : ['id' => 0, 'numero' => $todos ? max(array_column($todos, 'numero')) + 1 : 1, 'nombre' => '', 'curp' => '', 'puesto' => '', 'area' => '', 'modalidad' => 'presencial', 'jornada_min' => 480, 'correo' => '', 'ingreso' => ''];
+$a = $editar ? empleado($editar) : ['id' => 0, 'numero' => $todos ? max(array_column($todos, 'numero')) + 1 : 1, 'nombre' => '', 'curp' => '', 'puesto' => '', 'area' => '', 'modalidad' => 'presencial', 'jornada_min' => 480, 'correo' => '', 'ingreso' => '', 'salario_diario' => ''];
 $suHorario = $editar ? (int) (horario_de(reglas($EMP, $editar), $editar, $hoy)['id'] ?? 0) : 0;
 $enlace = (conexion_local() ? 'http://' : 'https://') . $_SERVER['HTTP_HOST'] . '/mi.php?e=' . $EMP['codigo'];
 /** Abre el programa de correo de quien administra, con el mensaje escrito. Nunca incluye el PIN. */
@@ -162,13 +164,13 @@ $cabenTodos = strlen($invitar('', $correos)) <= 1900;
 <p class="nota"><?= !$correos ? 'Agrega el correo institucional en la ficha de cada empleado para invitarlo con un clic.' : ($cabenTodos ? 'El mensaje se abre en tu programa de correo, con quienes tienen correo registrado en copia oculta.' : 'Son muchos correos para abrirlos juntos: usa "Copiar correos" y pégalos en copia oculta (CCO).') ?> Entrega el PIN por separado.</p></section>
 <details class="caja"<?= $editar || !$todos ? ' open' : '' ?>><summary><?= $editar ? 'Editar a ' . e($a['nombre']) : 'Agregar empleado' ?></summary>
 <form method="post" action="/?p=empleados" class="ficha"><?= token() ?><input type="hidden" name="accion" value="guardar"><input type="hidden" name="id" value="<?= $a['id'] ?>">
-<?= campo('numero', 'Número', $a['numero'], 'type="number" min="1" max="999999999" required') . campo('nombre', 'Nombre completo', $a['nombre'], 'required maxlength="160"') . campo('curp', 'CURP', $a['curp'], 'maxlength="18" autocapitalize="characters"') . campo('correo', 'Correo institucional', $a['correo'], 'type="email" maxlength="190"') . campo('puesto', 'Puesto', $a['puesto'], 'maxlength="100"') . campo('area', 'Área', $a['area'], 'maxlength="80"', 'Sirve para asignar a un responsable solo su área.') . lista('modalidad', 'Modalidad', MODALIDADES, $a['modalidad']) . campo('jornada', 'Jornada diaria (horas)', rtrim(rtrim(number_format($a['jornada_min'] / 60, 2, '.', ''), '0'), '.'), 'type="number" min="1" max="12" step="0.25" required') . lista('horario', 'Horario', [0 => $horarios ? 'Sin horario' : 'Sin horario (créalo en Horarios)'] + $horarios, $suHorario) . campo('ingreso', 'Fecha de ingreso', $a['ingreso'] ?? '', 'type="date"', 'Para calcular sus vacaciones.') ?>
+<?= campo('numero', 'Número', $a['numero'], 'type="number" min="1" max="999999999" required') . campo('nombre', 'Nombre completo', $a['nombre'], 'required maxlength="160"') . campo('curp', 'CURP', $a['curp'], 'maxlength="18" autocapitalize="characters"') . campo('correo', 'Correo institucional', $a['correo'], 'type="email" maxlength="190"') . campo('puesto', 'Puesto', $a['puesto'], 'maxlength="100"') . campo('area', 'Área', $a['area'], 'maxlength="80"', 'Sirve para asignar a un responsable solo su área.') . lista('modalidad', 'Modalidad', MODALIDADES, $a['modalidad']) . campo('jornada', 'Jornada diaria (horas)', rtrim(rtrim(number_format($a['jornada_min'] / 60, 2, '.', ''), '0'), '.'), 'type="number" min="1" max="12" step="0.25" required') . lista('horario', 'Horario', [0 => $horarios ? 'Sin horario' : 'Sin horario (créalo en Horarios)'] + $horarios, $suHorario) . campo('ingreso', 'Fecha de ingreso', $a['ingreso'] ?? '', 'type="date"', 'Para calcular sus vacaciones.') . campo('salario', 'Salario diario', $a['salario_diario'] ?? '', 'type="number" min="0.01" max="100000" step="0.01"', 'Antes de impuestos. Para la prenómina.') ?>
 <button>Guardar</button><?php if ($editar): ?><a class="boton suave" href="/?p=empleados">Cancelar</a><?php endif; ?></form></details>
 <?php if (!$editar): ?><details class="caja"><summary>Importar desde Excel</summary>
 <p>1. <a href="/exportar.php?tipo=plantilla">Descarga la plantilla</a>, llénala y guárdala. 2. Súbela aquí.</p>
 <form method="post" enctype="multipart/form-data"><?= token() ?><input type="hidden" name="accion" value="importar">
 <label>Archivo de Excel (.xlsx) o CSV<input type="file" name="archivo" required accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label><button>Subir archivo</button></form>
-<p class="nota">También sirve tu propio Excel. Se lee la primera hoja, con las columnas en este orden o con estos encabezados: <b>número, nombre, CURP, puesto, área, modalidad, jornada, correo, ingreso, horario</b>. Solo el número y el nombre son obligatorios. Si una fila tiene un error, no se importa nadie y te decimos cuál corregir.</p>
+<p class="nota">También sirve tu propio Excel. Se lee la primera hoja, con las columnas en este orden o con estos encabezados: <b>número, nombre, CURP, puesto, área, modalidad, jornada, correo, ingreso, horario, salario</b>. Solo el número y el nombre son obligatorios. Si una fila tiene un error, no se importa nadie y te decimos cuál corregir.</p>
 <h3>O copia y pega</h3><form method="post"><?= token() ?><input type="hidden" name="accion" value="importar">
 <label>Lista<textarea name="lista" rows="8" required maxlength="60000" placeholder="101, María López,, Cajera, Ventas"></textarea></label><button>Importar</button></form></details><?php endif; ?>
 <?php if ($todos): ?><div class="tabla"><table><thead><tr><th>No.</th><th>Nombre</th><th>CURP</th><th>Puesto</th><th>Área</th><th>Modalidad</th><th>Acciones</th></tr></thead><tbody>

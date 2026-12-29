@@ -37,7 +37,7 @@ function migrar(): void
         bd()->exec("ALTER TABLE usuarios MODIFY rol ENUM('general','admin','rh') NOT NULL");
     }
     // Las tablas nuevas se crean con el mismo esquema de una instalación limpia
-    foreach (['equipos', 'contratos', 'horarios', 'asignaciones', 'festivos', 'vacaciones'] as $t) {
+    foreach (['equipos', 'contratos', 'horarios', 'asignaciones', 'festivos', 'vacaciones', 'prenominas', 'ajustes'] as $t) {
         if (!$hay($t, 'empresa_id') && !$hay($t, 'empleado_id') && preg_match("/CREATE TABLE IF NOT EXISTS $t .*?;/s", (string) file_get_contents(dirname(__DIR__) . '/schema.sql'), $m)) {
             bd()->exec($m[0]);
         }
@@ -49,5 +49,12 @@ function migrar(): void
     // Versión 6: horarios, retardos y vacaciones
     if (!$hay('empleados', 'ingreso')) {
         bd()->exec('ALTER TABLE empleados ADD ingreso DATE NULL AFTER correo');
+    }
+    // Versión 7: prenómina
+    if (!$hay('empleados', 'salario_diario')) {
+        bd()->exec('ALTER TABLE empleados ADD salario_diario DECIMAL(10,2) NULL AFTER ingreso');
+    }
+    if (!$hay('empresas', 'nomina')) {
+        bd()->exec("ALTER TABLE empresas ADD nomina VARCHAR(200) NOT NULL DEFAULT '' AFTER contacto_correo");
     }
 }

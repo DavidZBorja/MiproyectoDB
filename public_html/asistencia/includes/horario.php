@@ -183,8 +183,8 @@ function lunes(string $fecha): string
     return sumar_dias($fecha, 1 - (int) date('N', strtotime($fecha)));
 }
 
-/** Suma por semana, de lunes a domingo: ordinarias, extra al doble, extra al triple y avisos. */
-function semanas(array $ts): array
+/** Suma por semana, de lunes a domingo: ordinarias, extra al doble, extra al triple y avisos. $minimo: extra al día que no se cuenta. */
+function semanas(array $ts, int $minimo = 0): array
 {
     $r = [];
     foreach ($ts as $t) {
@@ -197,6 +197,7 @@ function semanas(array $ts): array
         $r[$l]['incompletos'] += (int) ($t['min'] === null && !in_array($t['estado'], ['Trabajando', 'En comida'], true));
     }
     foreach ($r as $l => &$s) {
+        $s['extra'] -= array_sum(array_filter($s['dias'], static fn (int $m): bool => $m < $minimo));
         $ano = (int) substr($l, 0, 4);
         // Lo que pasa de la jornada semanal máxima también es tiempo extra
         $pasa = max(0, $s['ord'] - 60 * por_ano(JORNADA_SEMANAL, $ano));

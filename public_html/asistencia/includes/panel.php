@@ -5,6 +5,7 @@ require __DIR__ . '/inicio.php';
 require __DIR__ . '/plantilla.php';
 require __DIR__ . '/fotos.php';
 require __DIR__ . '/contratos.php';
+require __DIR__ . '/nomina.php';
 iniciar_sesion();
 
 $U = empty($_SESSION['uid']) ? false : consulta('SELECT u.*, e.activa FROM usuarios u LEFT JOIN empresas e ON e.id = u.empresa_id WHERE u.id = ? AND u.activo = 1', [$_SESSION['uid']])->fetch();
@@ -18,6 +19,8 @@ $EMP = consulta('SELECT * FROM empresas WHERE id = ?', [$idEmpresa])->fetch() ?:
 $ADMIN = in_array($U['rol'], ['general', 'admin'], true);
 // El responsable de RH ve toda la empresa, salvo que se le asigne solo un área
 $AREA = $ADMIN ? '' : $U['area'];
+// Los salarios solo los ve quien administra o lleva la nómina de toda la empresa
+$NOMINA = $AREA === '';
 
 /** Empleados visibles: con área asignada, solo los de esa área. */
 function empleados(bool $soloActivos = true, int $id = 0): array

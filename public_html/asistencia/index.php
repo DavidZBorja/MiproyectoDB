@@ -3,7 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/includes/panel.php';
 
-$menu = ['hoy' => 'Hoy', 'registros' => 'Registros', 'extra' => 'Horas extra', 'vacaciones' => 'Vacaciones', 'fotos' => 'Fotos', 'solicitudes' => 'Incidencias'];
+$menu = ['hoy' => 'Hoy', 'registros' => 'Registros', 'extra' => 'Horas extra', 'vacaciones' => 'Vacaciones', 'fotos' => 'Fotos', 'solicitudes' => 'Incidencias'] + ($NOMINA ? ['prenomina' => 'Prenómina'] : []);
 if ($ADMIN) {
     $menu += ['empleados' => 'Empleados', 'horarios' => 'Horarios'] + ($EMP && $EMP['kiosco'] ? ['kioscos' => 'Kioscos'] : []) + ['usuarios' => 'Usuarios', 'empresa' => 'Empresa', 'bitacora' => 'Bitácora'];
 }

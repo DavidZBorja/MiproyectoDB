@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS empresas (
   contacto VARCHAR(120) NOT NULL DEFAULT '',
   contacto_tel VARCHAR(20) NOT NULL DEFAULT '',
   contacto_correo VARCHAR(190) NOT NULL DEFAULT '',
+  -- Reglas de la prenómina en JSON
+  nomina VARCHAR(200) NOT NULL DEFAULT '',
   creada DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -60,6 +62,8 @@ CREATE TABLE IF NOT EXISTS empleados (
   correo VARCHAR(190) NOT NULL DEFAULT '',
   -- Para la antigüedad y las vacaciones
   ingreso DATE NULL,
+  -- Antes de impuestos, para la prenómina
+  salario_diario DECIMAL(10,2) NULL,
   creado DATETIME NOT NULL,
   UNIQUE KEY numero (empresa_id, numero),
   FOREIGN KEY (empresa_id) REFERENCES empresas (id)
@@ -188,6 +192,34 @@ CREATE TABLE IF NOT EXISTS vacaciones (
   KEY empresa (empresa_id, estado),
   KEY empleado (empleado_id, desde),
   FOREIGN KEY (empresa_id) REFERENCES empresas (id),
+  FOREIGN KEY (empleado_id) REFERENCES empleados (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- datos: copia de los importes al cerrar, para que ya no cambien
+CREATE TABLE IF NOT EXISTS prenominas (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  empresa_id INT UNSIGNED NOT NULL,
+  tipo ENUM('semanal','catorcenal','quincenal','mensual') NOT NULL,
+  desde DATE NOT NULL,
+  hasta DATE NOT NULL,
+  estado ENUM('abierta','cerrada') NOT NULL DEFAULT 'abierta',
+  datos MEDIUMTEXT NULL,
+  creada DATETIME NOT NULL,
+  cerrada DATETIME NULL,
+  cerrada_por INT UNSIGNED NULL,
+  UNIQUE KEY empresa (empresa_id, desde),
+  FOREIGN KEY (empresa_id) REFERENCES empresas (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ajustes (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  prenomina_id INT UNSIGNED NOT NULL,
+  empleado_id INT UNSIGNED NOT NULL,
+  tipo ENUM('percepcion','descuento') NOT NULL,
+  concepto VARCHAR(80) NOT NULL,
+  importe DECIMAL(10,2) NOT NULL,
+  usuario_id INT UNSIGNED NOT NULL,
+  FOREIGN KEY (prenomina_id) REFERENCES prenominas (id),
   FOREIGN KEY (empleado_id) REFERENCES empleados (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
