@@ -149,27 +149,31 @@ function leer_xlsx(string $ruta): array|string
  * Acomoda las filas en las columnas pedidas. Con encabezados conocidos se guía por ellos, sin importar el orden;
  * sin encabezados, usa el orden de $columnas.
  * @param array<string, list<string>> $columnas  campo => nombres aceptados, en minúsculas y sin acentos
+ * @param bool $titulos  exige encabezados con el número y otro campo; si no los hay, devuelve una lista vacía
  */
-function acomodar(array $filas, array $columnas): array
+function acomodar(array $filas, array $columnas, bool $titulos = false): array
 {
     $orden = array_keys($columnas);
     $k = array_key_first($filas);
+    $mapa = [];
     if ($k !== null && !is_numeric($filas[$k][0])) {
-        $titulos = array_map(static fn (string $t): string => trim((string) preg_replace('/[^a-z]+/', ' ', strtr(mb_strtolower($t), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u']))), $filas[$k]);
-        $mapa = [];
-        foreach ($titulos as $i => $t) {
+        $cabeza = array_map(static fn (string $t): string => trim((string) preg_replace('/[^a-z]+/', ' ', strtr(mb_strtolower($t), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u']))), $filas[$k]);
+        foreach ($cabeza as $i => $t) {
             foreach ($columnas as $campo => $nombres) {
                 if (in_array($t, $nombres, true) && !in_array($campo, $mapa, true)) {
                     $mapa[$i] = $campo;
                 }
             }
         }
-        if (in_array('numero', $mapa, true) && in_array('nombre', $mapa, true)) {
+        if (in_array('numero', $mapa, true) && ($titulos ? count($mapa) > 1 : in_array('nombre', $mapa, true))) {
             $orden = $mapa;
             unset($filas[$k]);
-        } elseif (count($mapa) >= 2 || in_array($titulos[0], $columnas['numero'], true)) {
+        } elseif (count($mapa) >= 2 || in_array($cabeza[0], $columnas['numero'], true)) {
             unset($filas[$k]);
         }
+    }
+    if ($titulos && $orden !== $mapa) {
+        return [];
     }
     return array_map(static function (array $f) use ($orden, $columnas): array {
         $x = array_fill_keys(array_keys($columnas), '');

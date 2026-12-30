@@ -41,23 +41,37 @@ if (($_GET['tipo'] ?? '') === 'prenomina') {
     }
     $rs = renglones_prenomina($EMP, $pn);
     $rg = $pn['estado'] === 'cerrada' ? json_decode($pn['datos'], true)['reglas'] : reglas_nomina($EMP);
+    $fis = $rs && isset($rs[0]['neto']);
+    $tabla = $fis ? ($pn['estado'] === 'cerrada' ? json_decode($pn['datos'], true)['tabla'] : tabla_vigente($pn['hasta'])) : null;
     $datos = consulta('SELECT id, curp, ingreso FROM empleados WHERE empresa_id = ?', [$EMP['id']])->fetchAll(PDO::FETCH_UNIQUE);
     anotar("Descargó la prenómina del {$pn['desde']} al {$pn['hasta']}");
     session_write_close();
-    $hoja = [['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Ingreso', 'Salario diario', 'Días del periodo', 'Faltas', 'Faltas justificadas', 'Días pagados', 'Sueldo', 'Horas dobles', 'Importe dobles', 'Horas triples', 'Importe triples', 'Descansos trabajados', 'Festivos trabajados', 'Importe descansos y festivos', 'Domingos', 'Prima dominical', 'Días de vacaciones', 'Prima vacacional', 'Otras percepciones', 'Descuentos', 'Total antes de impuestos', 'Retardos', 'Avisos']];
+    $hoja = [['Número', 'Nombre', 'CURP', 'Puesto', 'Área', 'Ingreso', 'Salario diario', 'Días del periodo', 'Faltas', 'Faltas justificadas', 'Días pagados', 'Sueldo', 'Horas dobles', 'Importe dobles', 'Horas triples', 'Importe triples', 'Descansos trabajados', 'Festivos trabajados', 'Importe descansos y festivos', 'Domingos', 'Prima dominical', 'Días de vacaciones', 'Prima vacacional', 'Otras percepciones', 'Descuentos', 'Total antes de impuestos', ...($fis ? ['Parte exenta', 'Parte gravada', 'Subsidio aplicado', 'ISR estimado', 'SBC', 'Origen del SBC', 'IMSS del trabajador', 'Infonavit', 'Neto estimado', 'IMSS de la empresa', 'Infonavit de la empresa (5 %)'] : []), 'Retardos', 'Avisos']];
     $aj = [['Número', 'Nombre', 'Tipo', 'Concepto', 'Importe']];
     foreach ($rs as $x) {
-        $hoja[] = [$x['numero'], $x['nombre'], $datos[$x['id']]['curp'] ?? '', $x['puesto'], $x['area'], $datos[$x['id']]['ingreso'] ?? '', $x['salario'], $x['base'], $x['faltas'], $x['justificadas'], $x['dias'], $x['sueldo'], horas($x['doble']), $x['imp_doble'], horas($x['triple']), $x['imp_triple'], $x['descansos'], $x['festivos'], $x['imp_descansos'], $x['domingos'], $x['imp_domingos'], $x['vacaciones'], $x['imp_vacaciones'], $x['percepciones'], $x['descuentos'], $x['total'], $x['retardos'], implode('. ', $x['avisos'])];
+        $hoja[] = [$x['numero'], $x['nombre'], $datos[$x['id']]['curp'] ?? '', $x['puesto'], $x['area'], $datos[$x['id']]['ingreso'] ?? '', $x['salario'], $x['base'], $x['faltas'], $x['justificadas'], $x['dias'], $x['sueldo'], horas($x['doble']), $x['imp_doble'], horas($x['triple']), $x['imp_triple'], $x['descansos'], $x['festivos'], $x['imp_descansos'], $x['domingos'], $x['imp_domingos'], $x['vacaciones'], $x['imp_vacaciones'], $x['percepciones'], $x['descuentos'], $x['total'], ...($fis ? [$x['exento'], $x['gravado'], $x['subsidio'], $x['isr'], $x['sbc'], $x['sbc_estimado'] ? 'Estimado' : 'Capturado', $x['imss'], $x['infonavit'], $x['neto'], $x['imss_patron'], $x['vivienda']] : []), $x['retardos'], implode('. ', $x['avisos'])];
         foreach ($x['ajustes'] as $a) {
             $aj[] = [$x['numero'], $x['nombre'], AJUSTES[$a['tipo']], $a['concepto'], $a['importe']];
         }
     }
     enviar_xlsx("prenomina-{$EMP['codigo']}-{$pn['desde']}-a-{$pn['hasta']}.xlsx", ['Prenómina' => $hoja, 'Ajustes' => $aj, 'Notas' => [
         ['Dato', 'Valor'], ['Empresa', $EMP['razon_social'] ?: $EMP['nombre']], ['Registro patronal', $EMP['registro_patronal']], ['Periodo', PERIODOS[$pn['tipo']] . " del {$pn['desde']} al {$pn['hasta']}"],
-        ['Estado', $pn['estado'] === 'cerrada' ? 'Cerrada el ' . local($pn['cerrada'], $z) : 'ABIERTA: las cifras pueden cambiar'], ['Importes', 'Antes de impuestos. Faltan ISR, IMSS, Infonavit y otras retenciones.'],
+        ['Estado', $pn['estado'] === 'cerrada' ? 'Cerrada el ' . local($pn['cerrada'], $z) : 'ABIERTA: las cifras pueden cambiar'], ['Importes', $fis ? 'ISR, IMSS, Infonavit y neto son ESTIMADOS. Valídalos antes de pagar o timbrar.' : 'Antes de impuestos. Faltan ISR, IMSS, Infonavit y otras retenciones.'],
+        ...($fis ? [['Tablas fiscales', 'Vigentes desde ' . $tabla['desde'] . ($tabla['revisada'] ? ', confirmadas' : ', POR CONFIRMAR') . ". UMA {$tabla['uma']}, salario mínimo " . $tabla[$rg['frontera'] ? 'smf' : 'sm'] . ", subsidio mensual {$tabla['sub']}"], ['Prima de riesgo de trabajo', $rg['riesgo'] . ' %'], ['ISR', 'Tarifa mensual proporcional a los días del periodo (mes de 30.4). Sin ajuste anual.'], ['Parte exenta', 'Extra doble y descansos: 50 % con tope de 5 UMA por semana. Prima dominical: 1 UMA por domingo. Prima vacacional: 15 UMA al año.'], ['SBC estimado', 'Salario más 15 días de aguinaldo y prima vacacional. No incluye variables.'], ['No considera', 'Incapacidades, impuesto estatal sobre nómina ni aguinaldo.']] : []),
         ['Faltas justificadas', $rg['justificadas'] ? 'Se pagan' : 'Se descuentan'], ['Cada falta descuenta', $rg['septimo'] ? 'El día y la parte proporcional del descanso semanal' : 'Solo el día'], ['Extra ignorada', $rg['extra_min'] ? "Días con menos de {$rg['extra_min']} minutos" : 'Ninguna'], ['Prima vacacional', $rg['prima_vac'] . ' %'],
         ['Horas extra', 'Hora ordinaria por 2 o por 3. Se pagan en el periodo donde termina la semana, de lunes a domingo.'], ['Descanso o festivo trabajado', 'Dos salarios diarios más, además del día normal.'], ['Prima dominical', '25 % del salario diario cuando el domingo es día normal de trabajo.'], ['Retardos', 'Informativos: no se descuentan.'],
     ]]);
+}
+if (($_GET['tipo'] ?? '') === 'sueldos') {
+    if (!$NOMINA) {
+        ir('/');
+    }
+    anotar('Descargó los sueldos');
+    $filas = [['Número', 'Nombre', 'Salario diario', 'SBC', 'Tipo Infonavit', 'Valor Infonavit']];
+    foreach (empleados() as $x) {
+        $filas[] = [(int) $x['numero'], $x['nombre'], $x['salario_diario'] === null ? '' : (float) $x['salario_diario'], $x['sbc'] === null ? '' : (float) $x['sbc'], $x['infonavit_tipo'], $x['infonavit_valor'] === null ? '' : (float) $x['infonavit_valor']];
+    }
+    enviar_xlsx("sueldos-{$EMP['codigo']}.xlsx", ['Sueldos' => $filas, 'Instrucciones' => [['Columna', 'Qué escribir'], ['Número', 'No lo cambies: con él se reconoce a cada empleado.'], ['Nombre', 'Solo para guiarte; no se modifica.'], ['Salario diario', 'Antes de impuestos. Si pagas por mes, divide entre 30.'], ['SBC', 'Opcional. Salario base de cotización ante el IMSS. Vacío: se estima.'], ['Tipo Infonavit', 'Opcional: porcentaje, cuota, factor o ninguno.'], ['Valor Infonavit', 'El del aviso de retención: 20 (porcentaje), 1850.50 (cuota al mes) o 26.679 (factor).'], ['Celdas vacías', 'No cambian lo que ya está guardado.']]]);
 }
 if (($_GET['tipo'] ?? '') === 'plantilla') {
     if (!$ADMIN) {

@@ -1,12 +1,12 @@
 <?php
-/** Prenómina: importes brutos del periodo, antes de ISR, IMSS y otras retenciones. */
+/** Prenómina: importes del periodo antes de impuestos. Las retenciones se estiman en impuestos.php. */
 declare(strict_types=1);
 
 const PERIODOS = ['semanal' => 'Semanal', 'catorcenal' => 'Catorcenal', 'quincenal' => 'Quincenal', 'mensual' => 'Mensual'];
 // Días que se pagan en un periodo completo, sin importar cuántos tenga el mes
 const DIAS_PAGO = ['semanal' => 7, 'catorcenal' => 14, 'quincenal' => 15, 'mensual' => 30];
-const REGLAS_NOMINA = ['septimo' => 0, 'justificadas' => 1, 'extra_min' => 0, 'prima_vac' => 25];
-const AJUSTES = ['percepcion' => 'Percepción', 'descuento' => 'Descuento'];
+const REGLAS_NOMINA = ['septimo' => 0, 'justificadas' => 1, 'extra_min' => 0, 'prima_vac' => 25, 'impuestos' => 1, 'riesgo' => 0.54355, 'frontera' => 0];
+const AJUSTES = ['percepcion' => 'Percepción', 'exenta' => 'Percepción sin ISR', 'descuento' => 'Descuento'];
 
 function reglas_nomina(array $empresa): array
 {
@@ -36,8 +36,8 @@ function dias_base(array $p, string $ini, string $fin): int
     return $ini === $p['desde'] && $fin === $p['hasta'] ? DIAS_PAGO[$p['tipo']] : min(DIAS_PAGO[$p['tipo']], $n);
 }
 
-/** Calcula a una persona. $todos: sus turnos desde el lunes de la primera semana hasta el fin del periodo. */
-function calcular_persona(array $emp, array $todos, array $p, array $r, array $reg, array $incidencias, array $ajustes, string $zona): array
+/** Calcula a una persona. $todos: sus turnos desde el lunes de la primera semana hasta el fin del periodo. $tabla: para estimar retenciones. */
+function calcular_persona(array $emp, array $todos, array $p, array $r, array $reg, array $incidencias, array $ajustes, string $zona, ?array $tabla = null, float $primaYa = 0): array
 {
     $id = (int) $emp['id'];
     [$desde, $hasta] = [$p['desde'], $p['hasta']];
@@ -105,18 +105,24 @@ function calcular_persona(array $emp, array $todos, array $p, array $r, array $r
     // Las horas extra se pagan en el periodo donde termina la semana, así ninguna se paga dos veces;
     // a quien ya se fue se le paga también la última semana, porque no estará en el siguiente
     $doble = $triple = 0;
+    $hora = $salario / ($emp['jornada_min'] / 60);
+    // Lo que paga ISR solo en parte se suma por semana, porque el tope exento es semanal
+    $exSemana = [];
+    foreach (array_keys($descanso + $festivos) as $f) {
+        $exSemana[lunes($f)] = ($exSemana[lunes($f)] ?? 0) + 2 * $salario;
+    }
     foreach (semanas($ts, (int) $reg['extra_min']) as $l => $s) {
         $dom = sumar_dias($l, 6);
         if ($dom >= $desde && ($dom <= $hasta || $seFue)) {
             $doble += $s['doble'];
             $triple += $s['triple'];
+            $exSemana[$l] = ($exSemana[$l] ?? 0) + $s['doble'] / 60 * $hora * 2;
         }
     }
     $vac = 0;
     foreach ($r['vac'][$id] ?? [] as $v) {
         $vac += $v['desde'] >= $desde && $v['desde'] <= $hasta ? (int) $v['dias'] : 0;
     }
-    $hora = $salario / ($emp['jornada_min'] / 60);
     $x = [
         'id' => $id, 'numero' => (int) $emp['numero'], 'nombre' => $emp['nombre'], 'area' => $emp['area'], 'puesto' => $emp['puesto'], 'salario' => $salario,
         'base' => $base, 'faltas' => $sin, 'justificadas' => $just, 'dias' => $dias, 'sueldo' => round($dias * $salario, 2),
@@ -124,10 +130,11 @@ function calcular_persona(array $emp, array $todos, array $p, array $r, array $r
         'descansos' => count($descanso), 'festivos' => count($festivos), 'imp_descansos' => round((count($descanso) + count($festivos)) * $salario * 2, 2),
         'domingos' => count($domingos), 'imp_domingos' => round(count($domingos) * $salario * 0.25, 2),
         'vacaciones' => $vac, 'imp_vacaciones' => round($vac * $salario * $reg['prima_vac'] / 100, 2),
-        'retardos' => $retardos, 'percepciones' => 0.0, 'descuentos' => 0.0, 'ajustes' => [],
+        'retardos' => $retardos, 'percepciones' => 0.0, 'exentas' => 0.0, 'descuentos' => 0.0, 'ajustes' => [],
     ];
     foreach ($ajustes as $a) {
-        $x[$a['tipo'] === 'percepcion' ? 'percepciones' : 'descuentos'] += (float) $a['importe'];
+        $x[$a['tipo'] === 'descuento' ? 'descuentos' : 'percepciones'] += (float) $a['importe'];
+        $x['exentas'] += $a['tipo'] === 'exenta' ? (float) $a['importe'] : 0;
         $x['ajustes'][] = ['id' => (int) $a['id'], 'tipo' => $a['tipo'], 'concepto' => $a['concepto'], 'importe' => (float) $a['importe']];
     }
     $x['total'] = round($x['sueldo'] + $x['imp_doble'] + $x['imp_triple'] + $x['imp_descansos'] + $x['imp_domingos'] + $x['imp_vacaciones'] + $x['percepciones'] - $x['descuentos'], 2);
@@ -143,8 +150,15 @@ function calcular_persona(array $emp, array $todos, array $p, array $r, array $r
     if ($vacTrab) {
         $avisos[] = 'Registró asistencia en vacaciones';
     }
-    if ($x['total'] < 0) {
-        $avisos[] = 'El total es negativo: revisa los descuentos';
+    if ($tabla) {
+        $x = retenciones($emp, $x, $p, $reg, $tabla, [
+            'dias' => $ini > $fin ? 0 : (int) (new DateTime($ini))->diff(new DateTime($fin))->days + 1,
+            'faltas' => $sin + ($reg['justificadas'] ? 0 : $just), 'semanas' => $exSemana, 'prima_ya' => $primaYa,
+        ]) + $x;
+        array_push($avisos, ...$x['avisos']);
+    }
+    if (($x['neto'] ?? $x['total']) < 0) {
+        $avisos[] = 'El resultado es negativo: revisa los descuentos';
     }
     $x['avisos'] = $avisos;
     return $x;
@@ -167,8 +181,18 @@ function renglones_prenomina(array $empresa, array $p): array
     }
     $reglas = reglas($empresa);
     $reg = reglas_nomina($empresa);
+    $tabla = $reg['impuestos'] ? tabla_vigente($p['hasta']) : null;
+    // Prima vacacional que ya se exentó este año en prenóminas cerradas
+    $prima = [];
+    if ($tabla) {
+        foreach (consulta("SELECT datos FROM prenominas WHERE empresa_id = ? AND estado = 'cerrada' AND id <> ? AND YEAR(hasta) = ?", [$empresa['id'], $p['id'], (int) substr($p['hasta'], 0, 4)]) as $c) {
+            foreach (json_decode($c['datos'], true)['renglones'] as $x) {
+                $prima[$x['id']] = ($prima[$x['id']] ?? 0) + ($x['prima_exenta'] ?? 0);
+            }
+        }
+    }
     foreach (jornadas($empresa, $lista, lunes($p['desde']), $p['hasta']) as $emp => $ts) {
-        $r[] = calcular_persona($emp, $ts, $p, $reglas, $reg, $in[$emp['id']] ?? [], $aj[$emp['id']] ?? [], $z);
+        $r[] = calcular_persona($emp, $ts, $p, $reglas, $reg, $in[$emp['id']] ?? [], $aj[$emp['id']] ?? [], $z, $tabla, (float) ($prima[$emp['id']] ?? 0));
     }
     return $r;
 }

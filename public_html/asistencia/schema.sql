@@ -64,6 +64,10 @@ CREATE TABLE IF NOT EXISTS empleados (
   ingreso DATE NULL,
   -- Antes de impuestos, para la prenómina
   salario_diario DECIMAL(10,2) NULL,
+  -- Salario base de cotización. Vacío: se estima
+  sbc DECIMAL(10,2) NULL,
+  infonavit_tipo VARCHAR(10) NOT NULL DEFAULT '',
+  infonavit_valor DECIMAL(12,4) NULL,
   creado DATETIME NOT NULL,
   UNIQUE KEY numero (empresa_id, numero),
   FOREIGN KEY (empresa_id) REFERENCES empresas (id)
@@ -215,12 +219,20 @@ CREATE TABLE IF NOT EXISTS ajustes (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   prenomina_id INT UNSIGNED NOT NULL,
   empleado_id INT UNSIGNED NOT NULL,
-  tipo ENUM('percepcion','descuento') NOT NULL,
+  tipo ENUM('percepcion','exenta','descuento') NOT NULL,
   concepto VARCHAR(80) NOT NULL,
   importe DECIMAL(10,2) NOT NULL,
   usuario_id INT UNSIGNED NOT NULL,
   FOREIGN KEY (prenomina_id) REFERENCES prenominas (id),
   FOREIGN KEY (empleado_id) REFERENCES empleados (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Tarifas y cuotas que cambian cada año, comunes a todas las empresas
+CREATE TABLE IF NOT EXISTS tablas_fiscales (
+  desde DATE PRIMARY KEY,
+  datos TEXT NOT NULL,
+  revisada TINYINT NOT NULL DEFAULT 0,
+  actualizada DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Cada renovación es un renglón nuevo; importes sin IVA y su IVA

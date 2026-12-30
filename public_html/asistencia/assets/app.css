@@ -120,4 +120,4 @@ a.et { text-decoration: none; }
 .mes { align-self: center; min-width: 9.5rem; text-align: center; }
 .semana { max-width: 480px; } .semana td { padding: .35rem .7rem; }
 .mes.ancha { min-width: 14rem; }
-.nomina small { display: block; color: var(--suave); white-space: nowrap; } .nomina td { vertical-align: top; } .nomina .junto { display: flex; align-items: center; gap: 6px; } .nomina .et { white-space: normal; }
+.nomina small { display: block; color: var(--suave); white-space: nowrap; } .nomina td { vertical-align: top; } .nomina th, .nomina td { padding-left: .5rem; padding-right: .5rem; } .nomina .junto button { padding: .2rem .5rem; min-height: 0; font-size: .85rem; } .nomina .junto { display: flex; align-items: center; gap: 6px; } .nomina .et { white-space: normal; } .sueldos { max-width: none; } .sueldos input, .sueldos select { min-width: 110px; }

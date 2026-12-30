@@ -37,8 +37,8 @@ function migrar(): void
         bd()->exec("ALTER TABLE usuarios MODIFY rol ENUM('general','admin','rh') NOT NULL");
     }
     // Las tablas nuevas se crean con el mismo esquema de una instalación limpia
-    foreach (['equipos', 'contratos', 'horarios', 'asignaciones', 'festivos', 'vacaciones', 'prenominas', 'ajustes'] as $t) {
-        if (!$hay($t, 'empresa_id') && !$hay($t, 'empleado_id') && preg_match("/CREATE TABLE IF NOT EXISTS $t .*?;/s", (string) file_get_contents(dirname(__DIR__) . '/schema.sql'), $m)) {
+    foreach (['equipos', 'contratos', 'horarios', 'asignaciones', 'festivos', 'vacaciones', 'prenominas', 'ajustes', 'tablas_fiscales'] as $t) {
+        if (!$hay($t, 'empresa_id') && !$hay($t, 'empleado_id') && !$hay($t, 'datos') && preg_match("/CREATE TABLE IF NOT EXISTS $t .*?;/s", (string) file_get_contents(dirname(__DIR__) . '/schema.sql'), $m)) {
             bd()->exec($m[0]);
         }
     }
@@ -56,5 +56,10 @@ function migrar(): void
     }
     if (!$hay('empresas', 'nomina')) {
         bd()->exec("ALTER TABLE empresas ADD nomina VARCHAR(200) NOT NULL DEFAULT '' AFTER contacto_correo");
+    }
+    // Versión 8: ISR, IMSS e Infonavit
+    if (!$hay('empleados', 'sbc')) {
+        bd()->exec("ALTER TABLE empleados ADD sbc DECIMAL(10,2) NULL AFTER salario_diario, ADD infonavit_tipo VARCHAR(10) NOT NULL DEFAULT '' AFTER sbc, ADD infonavit_valor DECIMAL(12,4) NULL AFTER infonavit_tipo");
+        bd()->exec("ALTER TABLE ajustes MODIFY tipo ENUM('percepcion','exenta','descuento') NOT NULL");
     }
 }

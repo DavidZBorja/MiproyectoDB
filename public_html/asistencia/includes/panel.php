@@ -6,6 +6,7 @@ require __DIR__ . '/plantilla.php';
 require __DIR__ . '/fotos.php';
 require __DIR__ . '/contratos.php';
 require __DIR__ . '/nomina.php';
+require __DIR__ . '/impuestos.php';
 iniciar_sesion();
 
 $U = empty($_SESSION['uid']) ? false : consulta('SELECT u.*, e.activa FROM usuarios u LEFT JOIN empresas e ON e.id = u.empresa_id WHERE u.id = ? AND u.activo = 1', [$_SESSION['uid']])->fetch();
